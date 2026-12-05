@@ -3,6 +3,7 @@ import {getMode} from './engine.js';
 const key='mcs-clinical-work-v1';
 const blank=()=>({attempt:null,results:[],awards:{}});
 let guest=blank(),memory=blank(),bankPromise;
+if(typeof window!=='undefined')window.addEventListener('mcs-mode-change',()=>{ guest=blank() });
 const clone=x=>JSON.parse(JSON.stringify(x));
 const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stamp=ts=>new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeZone:'Asia/Bangkok'}).format(ts);

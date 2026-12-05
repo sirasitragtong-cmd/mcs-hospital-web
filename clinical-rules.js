@@ -62,7 +62,7 @@ function match(expected,actual,weights) {
 }
 export function markCase(c,rows) {
   checkRows(c,rows);
-  const weight=Object.values(c.weights).reduce((n,v)=>n+v,0);
+  const weight=fields.reduce((n,key)=>n+c.weights[key],0);
   let best=null;
   for(const expected of c.answers){
     const chosen=match(expected,rows,c.weights);

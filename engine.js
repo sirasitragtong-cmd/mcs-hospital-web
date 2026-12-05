@@ -444,6 +444,7 @@ export function setMode(next) {
     guest=createEngine();
     mode=next;
     try{globalThis.sessionStorage?.setItem('mcs-profile-mode',next);}catch{}
+    if(typeof window!=='undefined')window.dispatchEvent(new Event('mcs-mode-change'));
   }
   return getState();
 }
