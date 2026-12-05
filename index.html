@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#115b50">
+  <meta name="description" content="พื้นที่ฝึกงานเภสัชกรรม MCS รับคิว ตรวจใบงาน เบิกกล่องฝึก และดูผลการฝึกของคุณ">
+  <title>MCS · พื้นที่ฝึกเภสัชกรรม</title>
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/noto-thai.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./stations.css">
+  <link rel="stylesheet" href="./campus.css">
+  <link rel="stylesheet" href="./profile.css">
+  <link rel="stylesheet" href="./library.css">
+  <link rel="stylesheet" href="./authoring.css">
+  <link rel="stylesheet" href="./scoreboard.css">
+  <link rel="stylesheet" href="./assessment.css">
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+  <div id="scrim" hidden></div>
+  <aside class="sidebar" id="side" aria-label="แถบนำทาง">
+    <a class="brand" href="#welcome" aria-label="MCS หน้ายินดีต้อนรับ"><img src="./assets/mark.svg" alt="" width="45" height="45"><span><b>MCS</b><small>Micro Care Simulation</small></span></a>
+    <div class="nav-caption">พื้นที่ทำงาน</div>
+    <nav id="nav" aria-label="เมนูหลัก"></nav>
+    <div class="side-foot">
+      <button class="guide-trigger" data-guide><span data-icon="book"></span>คู่มือการใช้งาน</button>
+      <a class="account" href="#profile"><span class="avatar" data-icon="user"></span><span><strong id="memberName">ผู้ฝึกปฏิบัติ</strong><small id="memberMode">โปรไฟล์บนอุปกรณ์นี้</small></span></a>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="breadcrumbs"><button id="menu" aria-expanded="false" aria-controls="side" aria-label="เปิดเมนู"><span data-icon="menu"></span></button><span data-icon="building"></span><span class="crumb-parent">พื้นที่ฝึกปฏิบัติ</span><span class="slash">/</span><strong id="crumb">ภาพรวม</strong></div>
+      <span class="top-date"><span data-icon="calendar"></span><time id="today"></time></span>
+    </header>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="guide-head"><span class="guide-ico" data-icon="book"></span><button id="guide-close" aria-label="ปิดคู่มือ"><span data-icon="close"></span></button></div>
+    <h2 id="guide-title">คู่มือการฝึก</h2>
+    <ol><li><b>รับคิวที่ห้องจ่ายยา</b><p>เลือกใบงาน อ่านคำสั่ง แล้วกรอกฉลากและจำนวนของกล่องฝึก</p></li><li><b>ตรวจของก่อนยืนยัน</b><p>ถ้าของไม่พอ ให้พักใบงาน ไปเบิกของที่คลัง และตรวจป้าย ความแรง จำนวน และวันหมดอายุก่อนรับเข้า</p></li><li><b>ตรวจทานและดูผล</b><p>กลับไปทำใบงานจนจบ แล้วเปิดประวัติเพื่อดูผลรายช่องและเหตุผล</p></li></ol>
+    <p class="local-note">แบบฝึกใช้ข้อมูลสมมติ ความคืบหน้าบันทึกในเบราว์เซอร์และอุปกรณ์ที่คุณใช้</p>
+  </dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <noscript>เปิด JavaScript เพื่อใช้งานใบงานและคลังฝึกในเว็บไซต์นี้</noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
