@@ -13,6 +13,8 @@ const allRooms=()=>[...ROOMS[1],...ROOMS[2]];
 const roomName=id=>allRooms().find(r=>r.id===id)?.name||id;
 const button=(id,label,primary=false)=>`<button type="button" class="${primary?'game-start':'demo-secondary'}" data-act="${esc(id)}">${label}</button>`;
 const positions={};
+const roomIcon={Emergency:'bag',Core1:'layers',Core2:'layers',Treatment:'shield',Registration:'clipboard',Information:'book',Pharmacy:'pill',Entrance:'building',OPD:'bag',Ward:'bed',Storage:'box',Lounge:'seat',Meeting:'people',Dental:'tooth',Lab:'flask'};
+const stages=['ready','collect','carry','consult','handoff','signed'];
 const positionKey='mcs-game-position-v1';
 window.addEventListener('mcs-mode-change',()=>{delete positions.guest;});
 const texts={
@@ -37,20 +39,27 @@ const department={
 
 export function renderGame(root,ctx,showMap=false){
   root.innerHTML=`<section class="live-hospital" aria-label="เกมโรงพยาบาล MCS">
-    <header class="game-hud"><div class="hud-left"><button class="hud-square" data-act="menu" aria-label="เมนูโรงพยาบาล">${icon('menu',22)}</button><a class="hud-wordmark" href="#welcome" aria-label="หน้าเริ่มเกม"><img src="./assets/demo/wordmark.webp" width="108" height="39" alt="MCS"></a><h1 data-floor></h1></div><div class="hud-right"><span class="hud-xp" data-xp></span><button class="hud-square" data-act="directory" aria-label="ป้ายบอกทางและแผนที่">${icon('layers',22)}</button><button class="hud-square" data-act="guide" aria-label="วิธีเล่น">${icon('book',21)}</button></div></header>
+    <header class="game-hud">
+      <div class="hud-left"><button class="hud-square hud-menu" data-act="menu" aria-label="เมนูโรงพยาบาล">${icon('menu',22)}</button>
+        <a class="crew-card" href="#profile" aria-label="เปิดบัตรผู้เล่น"><span class="crew-face"><canvas width="112" height="108" data-crew aria-hidden="true"></canvas></span><span class="crew-info"><strong>${esc(getProfile().name)}</strong><span class="hud-xp" data-xp></span></span></a></div>
+      <div class="floor-plaque"><span class="floor-symbol" aria-hidden="true">${icon('building',22)}</span><h1 data-floor></h1></div>
+      <div class="hud-right"><button class="hud-square" data-act="directory" aria-label="ป้ายบอกทางและแผนที่">${icon('layers',23)}</button><button class="hud-square" data-act="guide" aria-label="วิธีเล่น">${icon('book',22)}</button></div>
+    </header>
     <div class="game-stage"><canvas class="world-canvas" tabindex="0" aria-label="ฉากโรงพยาบาล เดินด้วยปุ่มลูกศรหรือ WASD คุยด้วย E หรือแตะจุดหมาย หากใช้แป้นพิมพ์สามารถเลือกห้องผ่านป้ายบอกทาง"></canvas>
-      <button class="mission-pin" data-act="journal" aria-label="เปิดสมุดเวร"><span class="mission-seal">${icon('clipboard',21)}</span><span><small data-shift-no></small><strong data-mission></strong></span><span class="pin-arrow">›</span></button>
-      <div class="arrival" aria-hidden="true"></div>
+      <button class="mission-pin" data-act="journal" aria-label="เปิดสมุดเวร"><span class="mission-seal">${icon('clipboard',24)}</span><span><small data-shift-no></small><strong data-mission></strong><span class="shift-track" aria-hidden="true">${'<i></i>'.repeat(5)}</span></span><span class="pin-arrow" aria-hidden="true">›</span></button>
+      <button class="map-lens hud-square" data-act="camera" aria-label="สลับมุมกล้อง" title="สลับมุมกล้อง">${icon('zoom',22)}</button><div class="arrival" aria-hidden="true"></div>
     </div>
-    <footer class="game-controls"><div class="walk-help"><span class="key-cluster"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>เดิน · แตะพื้นเพื่อไปยังจุดนั้น</span></div>
+    <footer class="game-controls"><div class="walk-help"><span class="key-cluster"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>เดิน หรือคลิกจุดหมาย</span></div>
     <div class="game-pad" role="group" aria-label="เดิน"><button data-dir="up" aria-label="เดินขึ้น">▲</button><button data-dir="left" aria-label="เดินซ้าย">◀</button><button data-dir="down" aria-label="เดินลง">▼</button><button data-dir="right" aria-label="เดินขวา">▶</button></div>
-    <div class="control-actions"><button class="game-direction" data-act="directory">${icon('location',19)}<span>ไปยังห้อง</span></button><button class="game-action" data-act="interact" disabled><kbd>E</kbd> <span>คุย / ใช้งาน</span></button></div></footer>
+    <div class="control-actions"><button class="game-direction" data-act="directory">${icon('location',20)}<span>ไปยังห้อง</span></button><button class="game-action" data-act="interact" disabled><kbd>E</kbd><span>คุย / ใช้งาน</span></button></div></footer>
     <p class="visually-hidden" aria-live="polite" data-game-status></p>
     <dialog class="game-panel" aria-labelledby="game-panel-title"><header class="game-panel-head"><h2 id="game-panel-title"></h2><button class="hud-square" data-act="close" aria-label="กลับเข้าสู่ฉากเกม">${icon('close',19)}</button></header><div class="game-panel-content"></div></dialog>
     </section>`;
   const one=selector=>root.querySelector(selector),canvas=one('.world-canvas'),panel=one('dialog'),content=one('.game-panel-content'),title=one('#game-panel-title');
+  const crew=one('[data-crew]');
+  drawActor(crew.getContext('2d'),{x:56,y:155,scale:2.5,role:'player',facing:'down',walking:false,phase:0,reducedMotion:true},0);
   const mode=getMode();
-  let where=positions[mode],world,near=null,externalPause=false,arrivalTimer,page='',activeRoom=null,bank=[],disposed=false,lastSaved=0;
+  let where=positions[mode],world,near=null,externalPause=false,arrivalTimer,page='',activeRoom=null,bank=[],disposed=false,lastSaved=0,portraitFrame=0;
   if(!where&&mode==='device'){try{where=JSON.parse(sessionStorage.getItem(positionKey));}catch{}}
   const tell=msg=>{one('[data-game-status]').textContent=msg;};
   const phase=()=>currentShift(getState());
@@ -70,7 +79,9 @@ export function renderGame(root,ctx,showMap=false){
   function hud(){
     const s=phase(),xp=campusProgress(getState()).xp;
     one('[data-xp]').textContent='★ '+xp+' XP';one('[data-shift-no]').textContent='เวร '+String(s.number).padStart(2,'0');
-    one('[data-mission]').textContent=texts[s.phase][0];world?.setObjective(shiftTarget(s));
+    one('[data-mission]').textContent=texts[s.phase][0];
+    one('.mission-pin').setAttribute('aria-label','เปิดสมุดเวร '+s.number+' · '+texts[s.phase][0]);
+    one('.shift-track').querySelectorAll('i').forEach((el,i)=>el.classList.toggle('filled',i<stages.indexOf(s.phase)));world?.setObjective(shiftTarget(s));
     const globalXP=document.getElementById('xp');if(globalXP)globalXP.textContent=xp+' XP';
   }
   function updateNear(room){
@@ -80,13 +91,13 @@ export function renderGame(root,ctx,showMap=false){
     if(room)tell('อยู่ใกล้'+room.name+' กด E เพื่อใช้งาน');
   }
   function setPanel(label,key,markup,wide=false){
-    page=key;title.textContent=label;panel.classList.toggle('panel-wide',wide);
+    cancelAnimationFrame(portraitFrame);page=key;panel.dataset.page=key;title.textContent=label;panel.classList.toggle('panel-wide',wide);
     content.innerHTML=markup;content.scrollTop=0;
     if(!panel.open){panel.showModal();syncPause();}
     title.tabIndex=-1;title.focus({preventScroll:true});
   }
   function closePanel(){if(panel.open)panel.close();}
-  panel.addEventListener('close',()=>{if(disposed||panel.open)return;page='';content.replaceChildren();syncPause();if(!externalPause)canvas.focus({preventScroll:true});});
+  panel.addEventListener('close',()=>{if(disposed||panel.open)return;cancelAnimationFrame(portraitFrame);page='';content.replaceChildren();syncPause();if(!externalPause)canvas.focus({preventScroll:true});});
   function walk(id){closePanel();world.pause(false);world.walkTo(id,{interact:true});canvas.focus({preventScroll:true});}
   function change(action,extra={}){const old=phase();act('hospitalShift',{number:old.number,action,...extra});hud();return phase();}
   function record(result){
@@ -98,14 +109,26 @@ export function renderGame(root,ctx,showMap=false){
     const s=phase();if(s.phase==='consult')record(getPracticeHistory().find(r=>r.caseId===shiftCase(s)&&r.at>=s.consultAt));
   }
   function portrait(role){
-    const c=one('[data-portrait]');if(c)drawActor(c.getContext('2d'),{x:48,y:90,scale:1.5,role,facing:'down',walking:false,phase:0},0);
+    const canvas=one('[data-portrait]'),context=canvas.getContext('2d');
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)'),start=performance.now();
+    let last=-100;
+    function paint(now){
+      if(disposed||!panel.open||page!=='talk')return;
+      if(now-last>58||reduced.matches){
+        context.clearRect(0,0,canvas.width,canvas.height);
+        drawActor(context,{x:100,y:245,scale:4.05,role,facing:'down',walking:false,phase:0,reducedMotion:reduced.matches},(now-start)/1000);
+        last=now;
+      }
+      if(!reduced.matches)portraitFrame=requestAnimationFrame(paint);
+    }
+    paint(start);
   }
   function chat(room,speaker,role,line,actions){
-    setPanel(room.name,'talk',`<div class="npc-talk"><canvas data-portrait width="96" height="100" aria-hidden="true"></canvas><div><strong>${esc(speaker)}</strong><p>${esc(line)}</p></div></div><div class="npc-options">${actions}</div>`);portrait(role);
+    setPanel(room.name,'talk',`<div class="npc-talk"><div class="speaker-frame" data-speaker="${esc(role)}"><span class="speaker-emblem" aria-hidden="true">${icon(roomIcon[room.id],27)}</span><canvas data-portrait width="200" height="196" aria-hidden="true"></canvas></div><div class="speech"><strong>${esc(speaker)}</strong><p>${esc(line)}</p></div></div><div class="npc-options">${actions}</div>`);portrait(role);
   }
   function journal(){
     const s=phase(),target=shiftTarget(s);
-    const order=['ready','collect','carry','consult','handoff','signed'];
+    const order=stages;
     const labels=['รับใบเวร','หยิบแฟ้มจากคลัง','ส่งแฟ้มให้ห้องยา','ทำโจทย์เภสัชกรรม','ส่งผลให้พยาบาล'];
     setPanel('สมุดเวร '+String(s.number).padStart(2,'0'),'journal',`<div class="quest-note"><h3>${texts[s.phase][0]}</h3><p>${texts[s.phase][1]}</p>
     ${s.phase!=='ready'?`<p class="file-ticket">แฟ้ม ${packetCode(s.number)} · ${esc(assigned()?.title||'ห้องจ่ายยา')}</p>`:''}
@@ -114,7 +137,8 @@ export function renderGame(root,ctx,showMap=false){
   }
   function directory(){
     const floor=world?.getState().floor||1;
-    setPanel('ป้ายบอกทาง','directory',`<div class="directory-intro">เลือกห้องให้ตัวละครเดินไปตามทางและใช้ลิฟต์ข้ามชั้น</div><div class="floor-directory">${[1,2].map(f=>`<section><h3>ชั้น ${f}${f===floor?' · คุณอยู่ที่นี่':''}</h3><div>${ROOMS[f].map(r=>button('go:'+r.id,esc(r.name)+(r.id===shiftTarget(phase())?' ★':''))).join('')}</div></section>`).join('')}</div>`);
+    const target=shiftTarget(phase());
+    setPanel('ป้ายบอกทาง','directory',`<div class="directory-intro">เลือกห้องให้ตัวละครเดินไปตามทางและใช้ลิฟต์ข้ามชั้น</div><div class="floor-directory">${[1,2].map(f=>`<section><h3>ชั้น ${f}${f===floor?' · คุณอยู่ที่นี่':''}</h3><div>${ROOMS[f].map(r=>`<button class="room-sign" data-room="${r.id}" data-act="go:${r.id}" ${r.id===target?'data-goal aria-label="'+esc(r.name)+' จุดหมายของเวร"':''}><i>${icon(roomIcon[r.id],20)}</i><span>${esc(r.name)}</span><b aria-hidden="true">${r.id===target?'★':'›'}</b></button>`).join('')}</div></section>`).join('')}</div>`);
     content.insertAdjacentHTML('beforeend','<div class="npc-options">'+button('camera',world.getState().overview?'กล้องตามตัวละคร':'ดูภาพรวมทั้งชั้น')+'</div>');
   }
   function shelf(){
@@ -165,7 +189,7 @@ export function renderGame(root,ctx,showMap=false){
     if(type==='guide'){ctx.guide();return;}
     if(type==='interact'){world.interact();return;}
     if(type==='directory'){directory();return;}
-    if(type==='camera'){world.setOverview(!world.getState().overview);closePanel();return;}
+    if(type==='camera'){world.setOverview(!world.getState().overview);closePanel();canvas.focus({preventScroll:true});return;}
     if(type==='go'){walk(arg);return;}
     if(type==='journal'){journal();return;}
     if(type==='station'){station(arg);return;}
@@ -188,7 +212,7 @@ export function renderGame(root,ctx,showMap=false){
     if(a&&panel.open&&panel.contains(a)){e.preventDefault();practice(a.hash.replace(/^#practice\/?/,''));return;}
     const btn=e.target.closest('[data-act]');if(btn&&!btn.disabled){try{action(btn.dataset.act);}catch(error){ctx.notify(error.message);}}
   });
-  world=createWorld(canvas,{floor:where?.floor||1,position:where,objective:shiftTarget(phase()),onNear:updateNear,onFloor:announceFloor,onMove:storePosition,onInteract:interact});
+  world=createWorld(canvas,{floor:where?.floor||1,position:where,objective:shiftTarget(phase()),onCamera:overview=>{const lens=one('.map-lens');lens.title=overview?'ซูมตามตัวละคร':'ดูภาพรวมทั้งชั้น';lens.setAttribute('aria-label',lens.title);lens.classList.toggle('zoom-out',!overview);},onNear:updateNear,onFloor:announceFloor,onMove:storePosition,onInteract:interact});
   const dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
   for(const b of root.querySelectorAll('[data-dir]')){
     b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);world.setDirection(...dirs[b.dataset.dir]);};
@@ -200,5 +224,5 @@ export function renderGame(root,ctx,showMap=false){
   loadPracticeCases().then(list=>{bank=list;}).catch(()=>{});
   if(showMap)directory();
   const persist=()=>storePosition(world.getState(),true);window.addEventListener('pagehide',persist);
-  return {pause(flag){externalPause=flag;syncPause();},sync(){reconcile();hud();},focus(){if(!panel.open)canvas.focus({preventScroll:true});},destroy(){disposed=true;persist();window.removeEventListener('pagehide',persist);clearTimeout(arrivalTimer);world.destroy();if(panel.open)panel.close();}};
+  return {pause(flag){externalPause=flag;syncPause();},sync(){reconcile();hud();},focus(){if(!panel.open)canvas.focus({preventScroll:true});},destroy(){disposed=true;persist();window.removeEventListener('pagehide',persist);clearTimeout(arrivalTimer);cancelAnimationFrame(portraitFrame);world.destroy();if(panel.open)panel.close();}};
 }

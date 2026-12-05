@@ -1,3 +1,4 @@
+import {GROUND, VIEW_WIDTH, VIEW_HEIGHT, buildingMatrix, groundPoint, projectPoint, roomAtScene, transformPoint} from './campus-projection.js';
 import * as environment from './world-art.js';
 import { drawActor } from './world-actors.js';
 
@@ -140,7 +141,7 @@ function actorsOnFloor(floor,time,reduced) {
   for(const [i,r] of getRooms(floor).entries()) {
     const role=staffRoles[r.id];if(!role)continue;
     const counterPosition=['OPD','Ward','Emergency','Treatment'].includes(r.id) ? 0.38 : 0.5;
-    actors.push({role,roomId:r.id,x:r.x+r.w*counterPosition,y:r.y+r.h*.92,facing:'down',walking:false,phase:i*1.3});
+    actors.push({role,stationed:true,roomId:r.id,x:r.x+r.w*counterPosition,y:r.y+r.h*.92,facing:'down',walking:false,phase:i*1.3});
   }
   for(const [i,[role,id,x1,y1,x2,y2]] of departures[floor].entries()){
     const speed=37,len=Math.hypot(x2-x1,y2-y1),trip=len/speed,rest=2,clock=((reduced?0:time)+i*3.7)%(2*(trip+rest));
@@ -152,43 +153,91 @@ function actorsOnFloor(floor,time,reduced) {
   return actors;
 }
 
+// Rasterise the small on-map cast at two-times resolution. Portraits can still use the full vector artwork.
+function sceneCast(){
+  const frames=new Map();
+  return function paintActor(ctx,actor,pos,t,still){
+    const walking=actor.walking&&!still,phase=actor.phase||0;
+    const cycle=walking?2*Math.PI/10.4:4.05,steps=walking?12:22;
+    const at=still?1:((t+(walking?phase/10.4:phase))%cycle+cycle)%cycle;
+    const frame=still?-1:Math.floor(at/cycle*steps);
+    const tag=[actor.role,actor.facing,walking,frame].join('/');
+    let sprite=frames.get(tag);
+    if(!sprite){
+      sprite=document.createElement('canvas');sprite.width=128;sprite.height=168;
+      const surface=sprite.getContext('2d');surface.scale(2,2);
+      drawActor(surface,{x:32,y:75,role:actor.role,facing:actor.facing,walking,phase:0,reducedMotion:still},still?1:frame/steps*cycle);
+      if(frames.size>=230)frames.delete(frames.keys().next().value);
+      frames.set(tag,sprite);
+    }
+    ctx.drawImage(sprite,pos.x-32,pos.y-75,64,84);
+  };
+}
+function displayPosition(actor){
+  return actor.stationed?transformPoint(buildingMatrix(allRooms.get(actor.roomId)),actor):projectPoint(actor);
+}
+// Outside the board, extend the harbour and sky on screens with a different aspect ratio.
+function surroundPattern(ctx,floor) {
+  const tile=document.createElement('canvas');tile.width=192;tile.height=136;
+  const c=tile.getContext('2d');
+  c.fillStyle=floor===1?'#2bb8c7':'#93cbea';c.fillRect(0,0,192,136);
+  c.lineCap='round';c.lineJoin='round';
+  if(floor===1){
+    for(const [x,y,length] of [[9,19,26],[98,56,35],[42,105,20],[155,117,18]]){
+      c.strokeStyle='#8fe1dc';c.lineWidth=2;c.beginPath();c.moveTo(x,y);
+      c.quadraticCurveTo(x+length*.3,y+3,x+length*.56,y);c.lineTo(x+length,y-1);c.stroke();
+      c.strokeStyle='#239eaf';c.lineWidth=1.5;c.beginPath();c.moveTo(x+9,y+4);c.lineTo(x+length*.8,y+4);c.stroke();
+    }
+  }else{
+    c.fillStyle='#cce9ed';c.beginPath();c.moveTo(29,49);
+    c.bezierCurveTo(24,44,30,41,37,41);c.bezierCurveTo(36,33,49,31,54,39);
+    c.bezierCurveTo(62,35,69,40,69,44);c.quadraticCurveTo(83,44,79,49);
+    c.closePath();c.fill();c.strokeStyle='#77aec8';c.lineWidth=1.4;c.beginPath();c.moveTo(32,51);c.lineTo(72,51);c.stroke();
+    c.strokeStyle='#78b2cd';c.beginPath();c.moveTo(131,100);c.quadraticCurveTo(135,98,139,103);c.quadraticCurveTo(142,98,146,99);c.stroke();
+  }
+  return ctx.createPattern(tile,'repeat');
+}
 function marker(ctx,p,t,goal) {
-  const bob=Math.sin(t*2.8)*1.8;
+  const bob=Math.sin(t*2.8)*2;
   ctx.save();ctx.translate(p.x,p.y);
-  ctx.lineWidth=2;ctx.strokeStyle=goal?'#a86f23':'#527c91';ctx.fillStyle=goal?'#ffdc7588':'#b8eef899';
-  ctx.beginPath();ctx.ellipse(0,0,goal?16:8,goal?7:4,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.lineWidth=1.7;ctx.strokeStyle='#304049';ctx.fillStyle=goal?'#f7bd5399':'#a5f1edb8';
+  ctx.beginPath();ctx.ellipse(0,0,goal?15:8,goal?5:3.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();
   if(goal){
-    ctx.translate(0,-10+bob);ctx.fillStyle='#ffe071';ctx.lineWidth=2.3;
-    ctx.beginPath();ctx.moveTo(0,-14);ctx.lineTo(7,-6);ctx.lineTo(0,4);ctx.lineTo(-7,-6);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle='#fff9ce';ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(3,-6);ctx.lineTo(-2,-5);ctx.closePath();ctx.fill();
+    ctx.translate(0,-15+bob);ctx.fillStyle='#ffd05b';ctx.lineWidth=2.2;
+    ctx.beginPath();ctx.moveTo(-4,0);ctx.lineTo(0,6);ctx.lineTo(4,0);
+    ctx.bezierCurveTo(17,-6,9,-21,0,-20);ctx.bezierCurveTo(-12,-21,-15,-6,-4,0);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#283a41';ctx.beginPath();ctx.roundRect(-1.65,-16,3.3,8,1.2);ctx.fill();
+    ctx.beginPath();ctx.arc(0,-4.4,1.65,0,Math.PI*2);ctx.fill();
   }
   ctx.restore();
 }
 function drawRoute(ctx,player,path) {
-  ctx.save();ctx.strokeStyle='#277e9380';ctx.lineWidth=3;ctx.lineCap='round';ctx.setLineDash([2,12]);
-  ctx.beginPath();ctx.moveTo(player.x,player.y);for(const p of path)ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore();
+  ctx.save();ctx.strokeStyle='#165c6dc7';ctx.lineWidth=3;ctx.lineCap='round';ctx.setLineDash([2,12]);
+  const start=projectPoint(player);ctx.beginPath();ctx.moveTo(start.x,start.y);
+  for(const p of path){const pt=projectPoint(p);ctx.lineTo(pt.x,pt.y);}ctx.stroke();ctx.restore();
 }
 function drawCompass(ctx,goal,camera,w,h) {
-  const gx=(goal.doorX-camera.x)*camera.scale,gy=(goal.doorY-camera.y)*camera.scale;
+  const point=projectPoint(toDoor(goal));
+  const gx=(point.x-camera.x)*camera.scale,gy=(point.y-camera.y)*camera.scale;
   if(gx>=14 && gx<=w-14 && gy>=20 && gy<=h-20)return;
   const vx=gx-w/2,vy=gy-h/2;
   const f=Math.min((w/2-22)/Math.max(Math.abs(vx),.001),(h/2-22)/Math.max(Math.abs(vy),.001));
   ctx.save();ctx.translate(w/2+vx*f,h/2+vy*f);ctx.rotate(Math.atan2(vy,vx));
-  ctx.fillStyle='#ffdb69';ctx.strokeStyle='#805528';ctx.lineWidth=2;
+  ctx.fillStyle='#ffdb69';ctx.strokeStyle='#253942';ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-6,7);ctx.lineTo(-3,0);ctx.lineTo(-6,-7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
 }
 const LIFT_DURATION=.5;
 function drawLiftDoors(ctx,room,elapsed,direction) {
   const cycle=elapsed/(LIFT_DURATION/2)%1;
   const opening=Math.sin(Math.PI*cycle);
-  ctx.save();ctx.translate(room.x,room.y);ctx.scale(room.w/300,room.h/140);
-  ctx.fillStyle='#524d70';ctx.fillRect(112,59,76,69);
-  ctx.fillStyle='#9695ac';ctx.fillRect(119,64,62,51);
+  ctx.save();ctx.transform(...buildingMatrix(room));ctx.translate(room.x,room.y);ctx.scale(room.w/300,room.h/140);
+  ctx.fillStyle='#304a58';ctx.fillRect(112,59,76,69);
+  ctx.fillStyle='#91b2b3';ctx.fillRect(119,64,62,51);
   ctx.fillStyle='#d9c9c2';ctx.fillRect(120,91,60,2.5);
   ctx.fillStyle='#6c7093';ctx.fillRect(116,116,68,10);
   ctx.save();ctx.beginPath();ctx.rect(112,59,76,69);ctx.clip();
   for(const x of [112-38*opening,150+38*opening]){
-    ctx.fillStyle='#7cb8d9';ctx.strokeStyle='#607c9c';ctx.lineWidth=1.6;
+    ctx.fillStyle='#56bbca';ctx.strokeStyle='#304b54';ctx.lineWidth=1.6;
     ctx.fillRect(x,59,38,69);ctx.strokeRect(x+.8,59.8,36.4,67.4);
     ctx.fillStyle='#ceeaf099';ctx.beginPath();
     ctx.moveTo(x+14,60);ctx.lineTo(x+26,60);ctx.lineTo(x+5,123);ctx.lineTo(x,123);ctx.closePath();ctx.fill();
@@ -207,11 +256,12 @@ export function createWorld(canvas,options={}) {
   const valid=isWalkable(initial,floor);
   // Start on the hospital side of the glass entrance, with a clear first step into reception.
   const spawn=valid?initial:floor===1?{x:600,y:510}:toDoor(allRooms.get('Core2'));
-  const player={x:spawn.x,y:spawn.y,role:'pharmacist',isPlayer:true,walking:false,phase:0,
+  const player={x:spawn.x,y:spawn.y,role:'player',isPlayer:true,walking:false,phase:0,
     facing:['left','right','up','down'].includes(initial.facing)?initial.facing:'up'};
-  let width=1,height=1,dpr=1,camera={x:0,y:0,scale:1},overview=false,manualCamera=false,matte=null;
+  let width=1,height=1,dpr=1,camera={x:0,y:0,scale:1},overview=false,manualCamera=false;
+  const surrounds={},drawSceneActor=sceneCast();
   let path=[],destination=null,goalId=options.objective||null,near=null;
-  let padX=0,padY=0,paused=false,destroyed=false,frame=0,lastFrame=null,clock=0;
+  let padX=0,padY=0,paused=false,destroyed=false,frame=0,lastFrame=null,lastPaint=-Infinity,clock=0;
   let liftRide=null,lastReport=0,pendingReport=false,firstFrame=true;
   const keys=new Set(),abort=new AbortController(),listen={signal:abort.signal};
   const motion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -233,11 +283,12 @@ export function createWorld(canvas,options={}) {
     path=[];destination=null;notify('onTarget',null);
   }
   function calcCamera(immediate,dt=0) {
-    const scale=overview?Math.min(width/WORLD_WIDTH,height/WORLD_HEIGHT):
-      Math.max(width/WORLD_WIDTH,Math.min(height/675,width/424));
+    const scale=overview?Math.min(width/VIEW_WIDTH,height/VIEW_HEIGHT):
+      Math.max(width/VIEW_WIDTH,Math.min(height/570,width/480));
     const vw=width/scale,vh=height/scale;
     const target=(value,view,extent)=>view>extent?(extent-view)/2:clamp(value-view/2,0,extent-view);
-    const cx=target(player.x,vw,WORLD_WIDTH),cy=target(player.y,vh,WORLD_HEIGHT);
+    const feet=projectPoint(player);
+    const cx=target(feet.x,vw,VIEW_WIDTH),cy=target(feet.y-24,vh,VIEW_HEIGHT);
     const ease=immediate||motion?.matches?1:1-Math.exp(-dt*7.5);
     camera={x:camera.x+(cx-camera.x)*ease,y:camera.y+(cy-camera.y)*ease,scale};
   }
@@ -247,9 +298,7 @@ export function createWorld(canvas,options={}) {
     width=box.width;height=box.height;dpr=Math.min(2,Math.max(1,window.devicePixelRatio||1));
     canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
     if(!manualCamera)overview=width>=850 && width>height;
-    matte=ctx.createLinearGradient(0,0,0,height);
-    matte.addColorStop(0,'#dce8e0');matte.addColorStop(.55,'#dce7da');matte.addColorStop(1,'#e6ddd9');
-    calcCamera(true);paint();
+    calcCamera(true);notify('onCamera',overview);paint();
   }
   function goalHere() {
     const objective=allRooms.get(goalId);
@@ -259,31 +308,43 @@ export function createWorld(canvas,options={}) {
     if(destroyed)return;
     const t=motion?.matches?0:clock,goal=goalHere();
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.fillStyle=matte||'#dce7da';ctx.fillRect(0,0,width,height);
     ctx.save();ctx.scale(camera.scale,camera.scale);ctx.translate(-camera.x,-camera.y);
-    environment.drawWorld(ctx,floor,t,ROOMS[floor]);
-    if(liftRide)drawLiftDoors(ctx,allRooms.get('Core'+floor),liftRide.elapsed,liftRide.to-liftRide.from);
-    if(path.length){drawRoute(ctx,player,path);marker(ctx,path[path.length-1],t,false);}
-    if(goal)marker(ctx,toDoor(goal),t,true);
-    ctx.fillStyle='#48b5b24d';ctx.strokeStyle='#278481';ctx.lineWidth=1.6;
-    ctx.beginPath();ctx.ellipse(player.x,player.y+1.7,19,6.2,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-    const cast=[...actorsOnFloor(floor,clock,motion?.matches),player].sort((a,b)=>a.y-b.y);
-    for(const actor of cast){
+    if(!surrounds[floor])surrounds[floor]=surroundPattern(ctx,floor);
+    ctx.fillStyle=surrounds[floor];ctx.fillRect(camera.x,camera.y,width/camera.scale,height/camera.scale);
+    const rooms=ROOMS[floor],cast=actorsOnFloor(floor,clock,motion?.matches);
+    environment.drawGround(ctx,floor,t,rooms);
+    if(path.length){drawRoute(ctx,player,path);marker(ctx,projectPoint(path[path.length-1]),t,false);}
+    if(goal)marker(ctx,projectPoint(toDoor(goal)),t,true);
+    const layers=rooms.map(room=>({room,depth:projectPoint({x:room.doorX,y:room.y+room.h*.92}).y}));
+    for(const actor of [...cast.filter(a=>!a.stationed),player])layers.push({actor,depth:projectPoint(actor).y});
+    layers.sort((a,b)=>a.depth-b.depth);
+    const figure=actor=>{
+      const pos=displayPosition(actor);
       ctx.save();
-      if(actor===player&&liftRide){
-        const visibility=clamp((Math.abs(liftRide.elapsed-LIFT_DURATION/2)-.03)/.13,0,1);
-        ctx.globalAlpha=visibility;ctx.translate(0,-31*(1-visibility));
+      if(actor===player){
+        ctx.fillStyle='#47b9b877';ctx.strokeStyle='#245f68';ctx.lineWidth=1.8;
+        ctx.beginPath();ctx.ellipse(pos.x,pos.y+1.7,18,5.6,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+        if(liftRide){const visibility=clamp((Math.abs(liftRide.elapsed-LIFT_DURATION/2)-.03)/.13,0,1);
+          ctx.globalAlpha=visibility;ctx.translate(0,-31*(1-visibility));}
       }
-      drawActor(ctx,{...actor,reducedMotion:!!motion?.matches},t);
-      if(actor===player && !liftRide){
-        ctx.fillStyle='#316d72';ctx.strokeStyle='#fff9df';ctx.lineWidth=1.5;
-        ctx.beginPath();ctx.roundRect(player.x-15,player.y-79,30,16,7);ctx.fill();ctx.stroke();
-        ctx.font='bold 11px "Noto Sans Thai", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-        ctx.fillStyle='#fff';ctx.fillText('คุณ',player.x,player.y-71);
+      drawSceneActor(ctx,actor,pos,t,!!motion?.matches);
+      if(actor===player&&!liftRide){
+        ctx.fillStyle='#ffd257';ctx.strokeStyle='#293e46';ctx.lineWidth=1.7;
+        ctx.beginPath();ctx.roundRect(pos.x-15,pos.y-79,30,16,7);ctx.fill();ctx.stroke();
+        ctx.font='bold 11px "Noto Thai", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillStyle='#253942';ctx.fillText('คุณ',pos.x,pos.y-71);
       }
       ctx.restore();
+    };
+    for(const layer of layers){
+      if(layer.actor){figure(layer.actor);continue;}
+      const room=layer.room;
+      environment.drawRoom(ctx,floor,room,t);
+      if(liftRide&&room.kind==='lift')drawLiftDoors(ctx,room,liftRide.elapsed,liftRide.to-liftRide.from);
+      const staff=cast.find(a=>a.stationed&&a.roomId===room.id);
+      if(staff)figure(staff);
+      environment.drawRoomFront(ctx,room);
     }
-    environment.drawWorldForeground?.(ctx,floor,t,ROOMS[floor]);
     ctx.restore();
     if(goal)drawCompass(ctx,goal,camera,width,height);
   }
@@ -341,7 +402,7 @@ export function createWorld(canvas,options={}) {
   function travel(amount) {
     while(path.length && amount>0){
       const next=path[0],dx=next.x-player.x,dy=next.y-player.y,dist=Math.hypot(dx,dy);
-      if(dist>.05)player.facing=direction(dx,dy);
+      if(dist>.05)player.facing=direction(GROUND[0]*dx+GROUND[2]*dy,GROUND[1]*dx+GROUND[3]*dy);
       if(dist<=amount){player.x=next.x;player.y=next.y;path.shift();amount-=dist;}
       else{player.x+=dx/dist*amount;player.y+=dy/dist*amount;amount=0;}
     }
@@ -360,7 +421,9 @@ export function createWorld(canvas,options={}) {
     const magnitude=Math.hypot(dx,dy);
     if(magnitude>.01){
       clearTravel();const travel=WALK_SPEED*dt;
-      const p=manualStep(player,dx/magnitude*travel,dy/magnitude*travel,floor);
+      const wx=GROUND[3]*dx-GROUND[2]*dy,wy=GROUND[0]*dy-GROUND[1]*dx;
+      const unit=travel/Math.hypot(wx,wy);
+      const p=manualStep(player,wx*unit,wy*unit,floor);
       player.walking=distance(p,player)>.02;player.facing=direction(dx,dy);player.x=p.x;player.y=p.y;
       pendingReport=true;setNear();
     }else if(path.length)travel(WALK_SPEED*dt);
@@ -372,11 +435,12 @@ export function createWorld(canvas,options={}) {
     if(destroyed||paused||document.hidden||!canvas.isConnected){if(!canvas.isConnected)destroy();return;}
     const dt=lastFrame==null?0:Math.min(.12,Math.max(0,(stamp-lastFrame)/1000));lastFrame=stamp;
     if(firstFrame){firstFrame=false;notify('onFloor',floor);setNear(true);}
-    tick(dt);paint();
+    tick(dt);
+    if(stamp-lastPaint>=1000/30-1){paint();lastPaint=stamp;}
     if(!destroyed&&!paused&&!document.hidden)frame=requestAnimationFrame(run);
   }
   function schedule(){if(!destroyed&&!paused&&!document.hidden&&!frame){lastFrame=null;frame=requestAnimationFrame(run);}}
-  function stopFrame(){if(frame)cancelAnimationFrame(frame);frame=0;lastFrame=null;}
+  function stopFrame(){if(frame)cancelAnimationFrame(frame);frame=0;lastFrame=null;lastPaint=-Infinity;}
   function release(){keys.clear();padX=padY=0;}
   function pause(value=true){
     if(destroyed)return;
@@ -422,13 +486,14 @@ export function createWorld(canvas,options={}) {
     const from=press;press=null;
     if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);
     if(paused||liftRide||Math.hypot(e.clientX-from.x,e.clientY-from.y)>24)return;
-    const p=pointFromClient(e.clientX,e.clientY);
-    if(p.x<0||p.x>WORLD_WIDTH||p.y<0||p.y>WORLD_HEIGHT)return;
-    const actor=actorsOnFloor(floor,clock,motion?.matches).reverse().find(a=>Math.abs(a.x-p.x)<20 && p.y>=a.y-53 && p.y<=a.y+3);
-    const object=ROOMS[floor].find(r=>p.x>=r.x && p.x<=r.x+r.w && p.y>=r.y && p.y<=r.y+r.h);
+    const scene=pointFromClient(e.clientX,e.clientY),p=groundPoint(scene);
+    const object=roomAtScene(ROOMS[floor],scene);
+    const actor=actorsOnFloor(floor,clock,motion?.matches).map(a=>({a,pos:displayPosition(a)}))
+      .sort((a,b)=>b.pos.y-a.pos.y).find(({pos})=>Math.abs(pos.x-scene.x)<18 && scene.y>=pos.y-57 && scene.y<=pos.y+3);
     const doorstep=ROOMS[floor].find(r=>distance(p,toDoor(r))<22);
-    if(actor)walkTo(actor.roomId);
+    if(actor&&(!object||actor.a.roomId===object.id||actor.pos.y>=projectPoint({x:object.doorX,y:object.y+object.h*.92}).y))walkTo(actor.a.roomId);
     else if(object||doorstep)walkTo((object||doorstep).id);
+    else if(p.x<0||p.x>WORLD_WIDTH||p.y<0||p.y>WORLD_HEIGHT)return;
     else go(p,null);
   },listen);
   const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;
@@ -439,6 +504,6 @@ export function createWorld(canvas,options={}) {
     setDirection(x=0,y=0){if(!paused&&!destroyed&&!liftRide){padX=Number.isFinite(x)?clamp(x,-1,1):0;padY=Number.isFinite(y)?clamp(y,-1,1):0;if(padX||padY)clearTravel();}},
     setObjective(id){goalId=allRooms.has(id)?id:null;if(paused)paint();},
     changeFloor(to){if(!ROOMS[to]||Number(to)===floor)return false;return walkTo('Core'+floor);},
-    setOverview(value){manualCamera=true;overview=Boolean(value);calcCamera(true);paint();}
+    setOverview(value){manualCamera=true;overview=Boolean(value);calcCamera(true);notify('onCamera',overview);paint();}
   };
 }

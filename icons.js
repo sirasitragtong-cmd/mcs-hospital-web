@@ -1,4 +1,9 @@
 const shapes = {
+  zoom:'<circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5M6.5 10h7"/><path class="zoom-vertical" d="M10 6.5v7"/>',
+  tooth:'<path d="M12 5c-3-3-8-2-8 3 0 4 2 12 4 12 2 0 1-7 4-7s2 7 4 7c2 0 4-8 4-12 0-5-5-6-8-3Zm-1 0 3 2"/>',
+  seat:'<path d="M4 13h16v5H4zm2 5v3m12-3v3M6 13V7q0-2 2-2h8q2 0 2 2v6"/>',
+  people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2Zm13-15a3 3 0 0 1 0 6m2 3q4 0 4 6h-4"/>',
+  bed:'<path d="M3 6v14m18 0v-8H3m5-1V8h8q4 0 4 4M3 17h18"/><circle cx="6" cy="9" r="1"/>',
   sliders:'<path d="M3 6h7m5 0h6M3 12h2m5 0h11M3 18h11m5 0h2"/><circle cx="12.5" cy="6" r="2.2"/><circle cx="7.5" cy="12" r="2.2"/><circle cx="16.5" cy="18" r="2.2"/>',
   home:'<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>',
   pill:'<path d="m8.3 19.7 11.4-11.4a5.6 5.6 0 0 0-8-8L.4 11.6" opacity="0"/><path d="M5 19a5.4 5.4 0 0 1 0-7.6l6.4-6.4a5.4 5.4 0 0 1 7.6 7.6L12.6 19a5.4 5.4 0 0 1-7.6 0Z"/><path d="m8.5 8.5 7 7"/>',

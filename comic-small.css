@@ -1,0 +1,90 @@
+/* Give the player card the space left by the floor sign and the two menu controls. */
+@media (max-width: 480px) {
+  .game-hud { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .game-hud .crew-card { max-width: 155px; min-width: 0; }
+  .crew-card .crew-info { display: grid; grid-template-rows: 20px 1fr; flex: 1 1 auto; }
+  .crew-info strong { padding-block: 0; line-height: 19px; }
+  .crew-info .hud-xp { padding: 0 4px; line-height: 15px; }
+}
+
+/* Wide phones have space for four full-size keys in the same row as the actions. */
+@media (orientation: landscape) and (max-height: 530px) and (pointer: coarse) {
+  .live-hospital {
+    grid-template-rows: 46px minmax(0, 1fr) calc(54px + env(safe-area-inset-bottom));
+  }
+  .game-hud .crew-card { height: 39px; }
+  .crew-card .crew-info { display: grid; grid-template-rows: 20px 15px; }
+  .crew-info strong { padding-block: 0; line-height: 19px; }
+  .crew-info .hud-xp { padding-block: 0; line-height: 15px; }
+  .game-controls .game-pad {
+    display: grid;
+    grid-template: 44px / repeat(4, 44px);
+    gap: 4px;
+  }
+  .game-pad button[data-dir] { grid-row: 1; }
+  .game-pad [data-dir=left] { grid-column: 1; }
+  .game-pad [data-dir=up] { grid-column: 2; }
+  .game-pad [data-dir=down] { grid-column: 3; }
+  .game-pad [data-dir=right] { grid-column: 4; }
+  .game-controls .game-action, .game-controls .game-direction { height: 44px; }
+}
+
+/* Put the shift entry beside the selected role, ahead of the roster on short displays. */
+@media (max-width: 580px) and (max-height: 650px) and (orientation: portrait),
+       (max-height: 530px) and (orientation: landscape) and (pointer: coarse) {
+  body[data-screen=roles] #main { padding: 8px 10px 14px; }
+  .role-board {
+    display: grid;
+    grid-template-areas: "banner" "feature" "actions" "choices";
+    gap: 10px;
+    padding: 10px;
+  }
+  .role-board .role-layout { display: contents; }
+  .role-banner { grid-area: banner; padding-bottom: 7px; }
+  .role-choices { grid-area: choices; }
+  .role-feature { grid-area: feature; }
+  .role-actions { grid-area: actions; }
+  .role-detail .role-skills { list-style: none; padding-left: 0; }
+  .role-choices h2, .role-roster { margin: 0 0 5px; }
+  .role-actions {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 7px;
+    padding: 4px 0 10px;
+    border: 0;
+    border-bottom: 2px dashed #91a49c;
+  }
+  .role-actions label, .role-actions > span {
+    grid-column: 1 / -1;
+    order: 0;
+    min-width: 0;
+    width: 100%;
+    white-space: nowrap;
+  }
+  .role-actions input { flex: 1; min-width: 0; }
+  .role-actions .demo-link { grid-area: 2 / 1; text-align: center; }
+  .role-actions .game-start { grid-area: 2 / 2; }
+}
+
+@media (max-height: 530px) and (orientation: landscape) and (pointer: coarse) {
+  .role-board {
+    grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+    grid-template-areas: "banner banner" "feature actions" "choices choices";
+  }
+  .role-feature {
+    grid-template-columns: minmax(66px, 31%) 1fr;
+    grid-template-rows: auto;
+  }
+  .role-feature .role-portrait canvas { width: 100%; height: auto; }
+  .role-detail { padding: 6px 8px; border: 0; border-left: 2px solid var(--comic-ink); }
+  .role-actions {
+    align-self: center;
+    grid-template-columns: 1fr;
+    padding: 0;
+    border: 0;
+  }
+  .role-actions .game-start { grid-area: 2 / 1; }
+  .role-actions .demo-link { grid-area: 3 / 1; justify-self: center; }
+  .role-roster { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+}

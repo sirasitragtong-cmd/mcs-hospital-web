@@ -224,6 +224,7 @@ const link=id=>'#practice/'+encodeURIComponent(id);
 const resultLink=id=>link('result-'+id);
 const caseTiming=c=>'<span>'+icon('clock',15)+h(c.minutes)+' นาที</span><span>'+icon('clipboard',15)+c.steps.length+' ข้อ</span>';
 const actButton=(op,text,primary=false,attrs='')=>'<button type="button" class="rx-btn '+(primary?'rx-primary':'')+'" data-rx="'+op+'" '+attrs+'>'+text+'</button>';
+const counterArt='<div class="rx-counter-art" aria-hidden="true"><i class="rx-art-chart"><i></i></i><i class="rx-art-bottle"><i></i></i><i class="rx-art-blister"></i><i class="rx-art-capsule"></i></div>';
 const sourceLinks=(c,indices)=>'<ul class="rx-source-list">'+(indices??c.sources.map((_,i)=>i)).map(i=>{
   const src=c.sources[i];return '<li><a target="_blank" rel="noopener noreferrer" href="'+h(src.url)+'">'+h(src.title)+'</a>'+(src.section?'<span>'+h(src.section)+'</span>':'')+'</li>';
 }).join('')+'</ul>';
@@ -272,7 +273,7 @@ export async function renderPractice(root,ctx={}){
   }
   function catalogue(s){
     const completed=Object.keys(s.stats).filter(id=>byId.has(id)).length;
-    const bar='<div class="rx-heading rx-desk-heading"><div><span class="rx-type">'+icon('pill',16)+' ห้องจ่ายยา</span><h1>โจทย์เภสัชกรรม</h1><p>ฝึกตัดสินใจจากข้อมูลหน้างาน แล้วเปิดเฉลยพร้อมเอกสารต้นทาง</p></div><div class="rx-progress"><strong>'+completed+' / '+bank.length+'</strong><small>แฟ้มที่ทำแล้ว</small></div></div>';
+    const bar='<div class="rx-heading rx-desk-heading"><div class="rx-desk-copy"><span class="rx-type">'+icon('pill',16)+' ห้องจ่ายยา</span><h1>โจทย์เภสัชกรรม</h1><p>ฝึกตัดสินใจจากข้อมูลหน้างาน แล้วเปิดเฉลยพร้อมเอกสารต้นทาง</p></div>'+counterArt+'<div class="rx-progress"><strong>'+completed+' / '+bank.length+'</strong><small>แฟ้มที่ทำแล้ว</small></div></div>';
     const nav='<div class="rx-tabs" aria-label="หน้าโจทย์"><button type="button" data-rx="catalog" aria-pressed="'+(tab==='catalog')+'">'+icon('clipboard',17)+' เลือกโจทย์</button><button type="button" data-rx="history" aria-pressed="'+(tab==='history')+'">'+icon('history',17)+' ประวัติของฉัน</button></div>';
     if(tab==='history')return bar+nav+history(s);
     const list=filtered();
