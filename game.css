@@ -1,0 +1,79 @@
+/* The interactive scene uses the entire play area, with real controls outside the drawing surface. */
+body:is([data-screen=home],[data-screen=map],[data-screen=welcome],[data-screen=entry]) .topbar{display:none}
+body:is([data-screen=home],[data-screen=map],[data-screen=welcome],[data-screen=entry]) #main{max-width:none;min-height:0;height:100vh;height:100dvh;margin:0;padding:0;display:block;overflow:hidden}
+.game-title,.live-hospital{--indigo:#393359;--plum:#544573;--gold:#ffcf50;color:var(--indigo);isolation:isolate;position:relative;height:100%;font-family:inherit}
+.game-loading{height:100%;display:grid;place-items:center;color:#56456e;background:#f0eaf9}
+.game-title{background:linear-gradient(#97dcfa,#d7f5fb 51%,#f2cbb6);overflow:hidden}
+.title-scenery{width:100%;height:100%;display:block}
+.title-identity{position:absolute;inset:6% 10% auto;text-align:center;pointer-events:none}
+.title-identity .title-logo{display:block;width:min(42vw,430px);height:auto;margin:0 auto;filter:drop-shadow(0 4px 1px #5e416f36)}
+.title-identity p{display:inline-block;margin:6px 0 0;padding:4px 22px;border:2px solid #805b4e;border-radius:18px;color:#51354b;font-weight:760;background:linear-gradient(#fffdd9,#ffe69d);box-shadow:0 3px 0 #b98a6c6b}
+.title-commands{position:absolute;inset:auto 0 5%;display:flex;justify-content:center}
+.game-start,.game-action{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:9px 19px;min-height:44px;border:2px solid #9e642d;border-radius:14px;color:#46304f;background:linear-gradient(180deg,#fff1a8,#ffdc65 47%,#ffc149 52%,#ffcf5a);box-shadow:inset 0 2px 0 #fff7c9,0 3px 0 #ae7948;font-family:inherit;font-size:1rem;line-height:1.4;text-decoration:none;font-weight:740;cursor:pointer}
+.game-start:hover,.game-action:hover:not(:disabled){filter:brightness(1.045)}
+.game-start:active,.game-action:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1px 0 #fff8cb,0 1px 0 #ae7948}
+.title-commands .game-start{font-size:clamp(1.3rem,3.2vw,2.2rem);padding:8px clamp(35px,6vw,100px);border-radius:30px;border-width:3px;box-shadow:inset 0 3px #fff7cc,0 5px 0 #92633a,0 7px 11px #51385b38}
+.title-commands .game-start span{font-size:.82em;color:#c44b68}
+.title-help,.title-back,.hud-square,.game-direction{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#fffefd,#eee7fb);border:1.5px solid #a18ab6;color:#4d3a69;border-radius:12px;box-shadow:0 2px 0 #a492ae50;font-weight:700}
+.title-help,.title-back{position:absolute;top:max(15px,env(safe-area-inset-top));right:18px}.title-back{left:18px;right:auto;padding:5px 14px}
+.game-entry-panel{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:min(370px,calc(100% - 32px));padding:clamp(16px,2.4vw,29px);background:linear-gradient(#fffbf1,#fff4e6);border:3px solid #9880b4;border-radius:22px;box-shadow:inset 0 0 0 4px #ffffffac,0 5px 0 #6e54946b,0 12px 35px #49335535;text-align:center;display:grid;gap:12px}
+.game-entry-panel h1{font-size:clamp(1.5rem,2.5vw,2.05rem);margin:0}.game-entry-panel p{font-size:.82rem;color:#62536d;line-height:1.65}
+.game-entry .title-identity .title-logo{width:min(30vw,320px)}
+.role-banner h1{padding:8px 36px;border-radius:0 0 19px 19px;background:linear-gradient(#fff5b7,#ffd161);border:2px solid #af854a;font-size:1.8rem}
+.role-roster canvas{width:57px;height:57px}.role-portrait canvas{width:100%;height:auto}.locked-role canvas{filter:saturate(.55);opacity:.8}
+.live-hospital{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#edf5f2}
+.game-hud,.game-controls{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px clamp(12px,2vw,32px);min-height:54px;background:linear-gradient(#fffcf7,#f7f1fb);border-bottom:2px solid #b7a5bf;box-shadow:0 2px 0 #5d4d7920}
+.hud-left,.hud-right,.control-actions,.walk-help,.key-cluster{display:flex;align-items:center;gap:10px;min-width:0}.hud-wordmark img{display:block;object-fit:contain}
+#main .game-hud h1{font-size:clamp(.91rem,1.6vw,1.17rem);letter-spacing:0;color:#544365;white-space:nowrap}
+.hud-xp{display:inline-block;min-width:58px;padding:6px 10px;border-radius:14px;border:1.5px solid #c6a060;background:#fff3c5;color:#735024;text-align:center;font-weight:750;white-space:nowrap}
+.hud-square{padding:0;flex:none}.game-stage{position:relative;overflow:hidden;background:#d0e3d8;min-height:0}
+.world-canvas{height:100%;width:100%;display:block;touch-action:none;outline:none;cursor:crosshair}
+.world-canvas:focus-visible{outline:3px solid #8064a7;outline-offset:-3px}
+.mission-pin{position:absolute;left:clamp(8px,2vw,23px);bottom:clamp(8px,2vh,20px);display:flex;align-items:center;gap:9px;max-width:min(86%,360px);text-align:left;background:linear-gradient(155deg,#fffbedf5,#ffeed4f6);border:2px solid #967542;color:#5c412f;border-radius:14px;padding:7px 13px 8px 8px;box-shadow:0 3px 0 #69564459,0 4px 12px #49403d20}
+.mission-seal{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#ffe3a0;color:#86582d}
+.mission-pin small,.mission-pin strong{display:block}.mission-pin small{color:#825d36;font-weight:720;font-size:.71rem}.mission-pin strong{font-size:.94rem;line-height:1.45}.pin-arrow{font-size:1.4rem;color:#b58a57}
+.arrival{position:absolute;top:12px;left:50%;transform:translate(-50%,-8px);font-size:.92rem;color:#fff;background:#463854d9;pointer-events:none;border-radius:18px;padding:5px 16px;opacity:0;transition:opacity .2s,transform .2s}
+.arrival.visible{opacity:1;transform:translate(-50%,0)}
+.game-controls{border-bottom:0;border-top:2px solid #b09cba;padding-bottom:max(8px,env(safe-area-inset-bottom));box-shadow:0 -2px 0 #fff8}
+.walk-help{font-size:.84rem;color:#62586a}.key-cluster{gap:3px}
+kbd{font:700 .8rem/1.4 ui-monospace,monospace;padding:1px 5px;background:#fff;border:1px solid #ac9eb8;border-bottom-width:2px;border-radius:5px;color:#514160}
+.game-direction{padding:5px 12px}.game-action{padding:6px 14px;min-width:118px;font-size:.95rem}
+.game-action:disabled{color:#71657a;background:#eee8ec;border-color:#c6bbcb;box-shadow:0 2px #d8cfdc;cursor:default}
+.game-action:disabled kbd{opacity:.7}.game-pad{display:none}
+.game-panel{position:fixed;inset:0;width:min(520px,calc(100% - 24px));max-height:min(88dvh,820px);padding:0;margin:auto;border:2px solid #9077aa;border-radius:19px;background:#fffcf7;color:#423452;box-shadow:0 5px 0 #75618570,0 18px 65px #3d2d5260;overflow:hidden}
+.game-panel[open]{display:flex;flex-direction:column}.game-panel::backdrop{background:#30284755}
+.game-panel.panel-wide{width:min(1100px,calc(100% - 30px));max-height:93dvh}
+.game-panel-head{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 8px 18px;background:linear-gradient(#fcf7ff,#e8dcf4);border-bottom:1.5px solid #c3accf}
+#main .game-panel-head h2{font-size:1.15rem;margin:0}.game-panel-head .hud-square{width:38px;height:38px;min-width:38px;min-height:38px}.game-panel-content{padding:clamp(12px,2vw,22px);overflow:auto;overscroll-behavior:contain;min-height:0}
+.npc-talk{display:flex;gap:14px;align-items:center}.npc-talk canvas{width:82px;height:86px;flex:none;background:radial-gradient(ellipse,#f4edff 0,#f3ebfb 63%,transparent 65%)}
+.npc-talk strong{display:block;color:#70528a;margin-bottom:6px}.npc-talk p,.quest-note p{line-height:1.7;color:#51435c}
+.npc-options,.desk-exit{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:flex-end;margin-top:16px}
+.game-panel .demo-secondary{font-size:.89rem;padding:7px 12px}.quest-note h3,.shelf-task h3,.shift-stamp h3{margin:0 0 7px;font-size:1.3rem}
+.file-ticket{display:inline-block;margin:9px 0;padding:6px 10px;background:#fff2c8;border:1px dashed #b1905f;border-radius:6px;color:#634c30}
+.quest-list{display:grid;gap:6px;padding:0;margin:12px 0 18px;list-style:none}.quest-list li{display:flex;align-items:center;gap:9px;color:#73667e}.quest-list li span{display:grid;place-items:center;width:25px;height:25px;border:1px solid #cdbfd3;border-radius:50%;font-size:.8rem;background:#f6f1f8}
+.quest-list .now{color:#6c431b;font-weight:700}.quest-list .now span{background:#ffda76;border-color:#c29b43}.quest-list .done span{background:#d7f3d9;color:#28603b}
+.floor-directory{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.floor-directory h3{font-size:1rem;margin:0 0 7px}.floor-directory section>div{display:grid;gap:5px}.floor-directory button{justify-content:flex-start;min-height:38px}
+.directory-intro,.shelf-feedback{font-size:.89rem;line-height:1.6;color:#685770}
+.file-shelf{display:flex;align-items:end;justify-content:center;gap:12px;padding:23px 15px 0;margin:8px 0 13px;background:linear-gradient(90deg,#836543,#ab8865 4%,#d3b896 5%,#e4d2b7 96%,#937150);border-bottom:12px solid #aa7d55;border-radius:9px 9px 3px 3px;box-shadow:inset 0 5px 12px #73583e3b}
+.binder{height:126px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;min-width:60px;border:2px solid #586480;border-radius:7px 8px 0 0;background:linear-gradient(90deg,#94b5d1,#cee7f3 15%,#93b8d6);color:#443250}
+.binder-1{background:linear-gradient(90deg,#9e88ae,#e6d6f3 15%,#c5a0d9);height:137px}.binder-2{background:linear-gradient(90deg,#85a68b,#d5edd1 15%,#9cc7a0);height:123px}
+.binder span{margin:7px 2px;padding:2px 4px;background:#fcf7ea;border:1px solid #ad9d87;border-radius:3px;font:700 .91rem/1.6 monospace}.binder i{border:3px solid #7f7180;border-radius:50%;background:#f7eecd;width:14px;height:14px}.binder:hover{transform:translateY(-4px)}
+.shift-stamp{text-align:center;padding:14px 0}.shift-stamp>strong{display:grid;place-items:center;border:3px double #66a17a;color:#3b885d;width:65px;height:65px;border-radius:50%;font-size:2rem;margin:0 auto 13px}.shift-stamp>b{display:inline-block;margin:10px;color:#815217;background:#ffedab;padding:6px 14px;border-radius:18px}
+.game-panel-content .rx-clipboard{max-width:none}.game-panel-content .rx-back{font-size:.85rem}
+#main .game-panel-content .rx-work-head::before{background:linear-gradient(110deg,#fefaff,#e7e0fa)}#main .game-panel-content .rx-work-head::after{content:none}
+@media(max-width:720px),(pointer:coarse){
+ .walk-help{display:none}.game-pad{display:grid;gap:2px;grid-template:repeat(2,30px)/repeat(3,34px)}.game-pad button{border:1px solid #b3a0bb;border-radius:7px;color:#58416a;background:#f8f0fd;touch-action:none;font-size:.76rem;line-height:1}
+ .game-pad [data-dir=up]{grid-column:2}.game-pad [data-dir=left]{grid-row:2;grid-column:1}.game-pad [data-dir=down]{grid-row:2;grid-column:2}.game-pad [data-dir=right]{grid-row:2;grid-column:3}
+ .control-actions{gap:6px}.game-action kbd{display:none}.game-action{min-width:80px}
+}
+@media(max-width:580px){
+ .game-hud,.game-controls{gap:6px;padding-inline:8px}.hud-left,.hud-right{gap:5px}.hud-wordmark img{width:66px;height:29px}
+ #main .game-hud h1{font-size:.75rem;max-width:98px;white-space:normal;line-height:1.35}.hud-square{min-width:38px;min-height:39px}.hud-xp{min-width:0;font-size:.75rem;padding:5px 6px}
+ .game-controls{padding-top:4px;padding-bottom:max(4px,env(safe-area-inset-bottom))}.game-direction,.game-action{padding:5px 8px;font-size:.83rem}.control-actions{max-width:65%}
+ .mission-pin{bottom:7px;left:7px;gap:6px;padding:4px 10px 5px 5px}.mission-pin strong{font-size:.8rem}.mission-pin small{font-size:.64rem}.mission-seal{width:27px;height:27px}
+ .title-identity{inset:9% 4% auto}.title-identity .title-logo{width:min(73vw,310px)}.game-entry .title-identity .title-logo{width:min(50vw,241px)}.title-identity p{font-size:.82rem}
+ .title-commands{bottom:8%}.game-entry-panel{top:52%}.role-roster canvas{width:41px;height:42px}
+ .game-panel.panel-wide{max-height:94dvh;width:calc(100% - 10px)}.game-panel.panel-wide .game-panel-content{padding:8px}.npc-talk{gap:6px}.npc-talk canvas{width:62px;height:70px}.npc-options{justify-content:flex-start}
+}
+@media(max-height:530px) and (orientation:landscape){.game-hud,.game-controls{min-height:38px;padding-block:2px}.hud-square,.game-action,.game-direction{min-height:31px}.hud-wordmark img{height:28px}.game-pad{grid-template-rows:repeat(2,20px)}.game-entry-panel{top:60%;gap:5px;padding:10px 20px}.game-entry-panel p{font-size:.73rem}.game-entry .title-identity{top:2%}.game-entry .title-logo{max-height:66px;object-fit:contain}}
+@media(prefers-reduced-motion:reduce){.arrival{transition:none}.binder:hover{transform:none}}

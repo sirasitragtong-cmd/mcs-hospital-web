@@ -4,7 +4,9 @@ import { renderCampus } from './campus.js?v=2';
 import { renderProfile, getProfile, saveDeviceNickname } from './profile.js?v=2';
 import { renderLibrary } from './library.js';
 import { renderPractice } from './practice.js';
-import { welcome, entry, rolesPage, home, addPracticeEntry } from './hospital.js';
+import { welcome, entry, rolesPage, addPracticeEntry } from './hospital.js';
+import { renderGame } from './game.js';
+import { currentShift } from './shift.js';
 import { icon } from './icons.js';
 
 const routes = {
@@ -25,7 +27,8 @@ function navigate(route) {
   if(currentPath()===route)refresh();
   else location.hash=route;
 }
-let toastTimer;
+let toastTimer,activeView;
+function pauseView(){activeView?.pause?.(document.body.classList.contains('menu-open')||guide.open);}
 function notify(message) {
   const node=document.getElementById('notice');
   node.textContent=message;node.classList.add('show');
@@ -36,9 +39,12 @@ function setMenu(open) {
   menu.setAttribute('aria-expanded',String(open));
   scrim.hidden=!open;side.inert=!open;
   document.querySelector('.workspace').inert=open;
+  pauseView();
   if(open)(nav.querySelector('[aria-current]')||document.getElementById('menu-close')).focus();
 }
 function refresh() {
+  if(typeof activeView==='function')activeView();else activeView?.destroy?.();
+  activeView=null;
   const path=currentPath(), [route,caseId]=path.split('/');
   document.body.dataset.screen=route;
   if(['queue','practice','warehouse'].includes(route))act('visit',{id:route==='warehouse'?'Storage':'Pharmacy'});
@@ -51,14 +57,17 @@ function refresh() {
   const navLink=key=>`<a class="nav-link" href="#${key}"${key===route?' aria-current="page"':''}>${icon(routes[key][1],20)}<span>${routes[key][0]}</span></a>`;
   nav.innerHTML=['home','practice','map','missions','history'].map(navLink).join('')+'<div class="nav-caption section-name">สถานีและเครื่องมือ</div>'+['queue','warehouse','library','rankings','info','profile','settings'].map(navLink).join('');
   document.querySelectorAll('.hud-links a').forEach(a=>{if(a.hash==='#'+route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  const ctx={navigate,refresh,notify,caseId};
-  if(route==='welcome')welcome(main);
-  else if(route==='entry')entry(main);
-  else if(route==='roles')rolesPage(main,getProfile());
-  else if(route==='home')home(main,ctx);
+  const ctx={navigate,refresh,notify,caseId,menu:()=>setMenu(true),guide:()=>openGuide(0),onPracticeComplete:r=>{
+    const shift=currentShift(getState());
+    if(shift.phase==='consult')act('hospitalShift',{number:shift.number,action:'review',caseId:r.caseId,at:r.at,resultId:r.id});
+  }};
+  if(route==='welcome')activeView=welcome(main);
+  else if(route==='entry')activeView=entry(main);
+  else if(route==='roles')activeView=rolesPage(main,getProfile());
+  else if(route==='home'||route==='map')activeView=renderGame(main,ctx,route==='map');
   else if(route==='practice')renderPractice(main,ctx);
   else if(['profile','settings'].includes(route))renderProfile(main,route,ctx);
-  else if(['map','missions','info'].includes(route))renderCampus(main,route,ctx);
+  else if(['missions','info'].includes(route))renderCampus(main,route,ctx);
   else if(route==='library'){renderLibrary(main,ctx);addPracticeEntry(main,false);}
   else if(['author','rankings','assessment'].includes(route)){
     main.innerHTML='<p role="status">กำลังโหลด…</p>';
@@ -77,27 +86,29 @@ main.addEventListener('submit',e=>{
   }catch(err){notify(err.message);nickname?.focus();}
 });
 const tutorial=[
-  ['เริ่มเวรที่โรงพยาบาล','เลือกโปรไฟล์บนเครื่องหรือผู้เยี่ยมชม แล้วเลือกบทบาทเภสัชกร จากแผนผังชั้น 1 แตะห้องจ่ายยาเพื่อเข้าโจทย์','floor-1'],
-  ['เปิดแฟ้มแล้วตัดสินใจ','ดูป้ายที่มาของโจทย์ อ่านใบสั่ง ฉลาก หรือบันทึกส่งเวร ตอบทีละข้อ แล้วตรวจทานก่อนยืนยันส่ง','pharmacist'],
-  ['อ่านเฉลยและกลับมาฝึกต่อ','เปิดเหตุผลและเอกสารต้นทางใต้แต่ละข้อ ผลอยู่ในห้องจ่ายยา › ประวัติของฉัน หากเปลี่ยนอุปกรณ์ ให้ย้ายผลด้วยไฟล์สำรองจากหน้าโปรไฟล์','wordmark']
+  ['เดินและคุยกับเจ้าหน้าที่','เดินด้วย WASD หรือปุ่มลูกศร แล้วกด E เมื่อถึงเคาน์เตอร์ บนมือถือแตะพื้นเพื่อเดิน หรือแตะห้องให้ตัวละครเดินไปคุยได้เอง','location'],
+  ['รับเวรและค้นแฟ้ม','เริ่มที่จุดลงทะเบียน รับรหัสแฟ้ม แล้วใช้ลิฟต์ไปคลังยาชั้น 2 ตรวจหมายเลขบนสันแฟ้มก่อนหยิบกลับไปที่ห้องจ่ายยา','clipboard'],
+  ['ตรวจเคสแล้วส่งเวร','อ่านโจทย์ ตัดสินใจ และทบทวนเฉลยที่โต๊ะเภสัชกร ปิดแฟ้มแล้วกลับไปลงชื่อส่งผลที่จุดลงทะเบียน เวรที่รับไว้จะเล่นต่อได้บนโปรไฟล์เดิม','pill']
 ];
 let tourIndex=0;
 function drawTour() {
   const [title,copy,asset]=tutorial[tourIndex];
-  document.getElementById('tour-page').innerHTML=`<div class="tour-steps" aria-hidden="true">${tutorial.map((_,i)=>`<span class="${i<=tourIndex?'active':''}"></span>`).join('')}</div><small>บทที่ ${tourIndex+1} / ${tutorial.length}</small><h2 id="guide-title">${title}</h2><img class="tour-illustration" src="./assets/demo/${asset}.webp" alt=""><p class="tour-body">${copy}</p>`;
+  document.getElementById('tour-page').innerHTML=`<div class="tour-steps" aria-hidden="true">${tutorial.map((_,i)=>`<span class="${i<=tourIndex?'active':''}"></span>`).join('')}</div><small>บทที่ ${tourIndex+1} / ${tutorial.length}</small><h2 id="guide-title">${icon(asset,24)} ${title}</h2><p class="tour-body">${copy}</p>`;
   document.getElementById('tour-prev').disabled=tourIndex===0;
   document.getElementById('tour-next').textContent=tourIndex===tutorial.length-1?'จบคู่มือ':'ถัดไป ›';
 }
 document.getElementById('tour-prev').onclick=()=>{if(tourIndex>0){tourIndex--;drawTour();}};
 document.getElementById('tour-next').onclick=()=>{if(tourIndex===tutorial.length-1)guide.close();else{tourIndex++;drawTour();}};
+function openGuide(index){setMenu(false);tourIndex=index;drawTour();guide.showModal();pauseView();}
+guide.addEventListener('close',pauseView);
 document.addEventListener('click',e=>{
-  if(e.target.closest('[data-guide]')){setMenu(false);tourIndex=e.target.closest('.entry-footer')?2:0;drawTour();guide.showModal();}
+  if(e.target.closest('[data-guide]'))openGuide(0);
   const button=e.target.closest('[data-enter]');
   if(button){setMode(button.dataset.enter);navigate('roles');}
 });
 document.getElementById('guide-close').onclick=()=>guide.close();
 menu.onclick=()=>setMenu(true);
-const dismiss=()=>{setMenu(false);menu.focus();};
+const dismiss=()=>{setMenu(false);if(activeView?.focus)activeView.focus();else menu.focus();};
 document.getElementById('menu-close').onclick=dismiss;
 scrim.onclick=dismiss;
 document.addEventListener('keydown',e=>{
@@ -110,7 +121,7 @@ document.addEventListener('keydown',e=>{
 });
 side.addEventListener('click',e=>{if(e.target.closest('a')){setMenu(false);main.focus();}});
 document.querySelector('.skip').onclick=e=>{e.preventDefault();main.focus();};
-window.addEventListener('hashchange',()=>{setMenu(false);refresh();window.scrollTo(0,0);main.focus({preventScroll:true});});
-window.addEventListener('storage',e=>{if(getMode()==='device'&&['mcs-hospital-workspace-v1','mcs-practice-progress-v1'].includes(e.key))refresh();});
+window.addEventListener('hashchange',()=>{setMenu(false);refresh();window.scrollTo(0,0);if(activeView?.focus)activeView.focus();else main.focus({preventScroll:true});});
+window.addEventListener('storage',e=>{if(getMode()==='device'&&['mcs-hospital-workspace-v1','mcs-practice-progress-v1'].includes(e.key)){if(activeView?.sync)activeView.sync();else refresh();}});
 setMenu(false);
 refresh();

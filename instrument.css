@@ -1,0 +1,34 @@
+.oral-instrument{
+  --dose-level:0%;
+  position:relative;min-width:0;margin:14px 0 11px;padding:12px 15px 10px;
+  border:1px solid #acb8c7;border-radius:13px;color:#3a3c58;
+  background:linear-gradient(118deg,#fcfbf5,#f0f5f7 70%,#f0ecf6);box-shadow:inset 0 1px 0 #fff;
+}
+.oral-instrument header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 9px}
+.oral-instrument header strong{font-weight:700;font-size:.94rem}
+.oral-instrument [data-measurement]{font:700 .95rem/1.6 'DM Sans','Noto Sans Thai',sans-serif;font-variant-numeric:tabular-nums;padding:1px 9px;background:#fff8e2;border:1px solid #d9bd85;border-radius:7px;color:#6a4a25}
+.oral-instrument small{display:block;color:#56556c;font-size:.8rem;line-height:1.55}
+.oral-model{position:relative;width:100%;height:82px;max-width:680px;direction:ltr}
+.oral-scale{position:absolute;top:34px;left:7%;width:43%;height:29px}
+.oral-tip{position:absolute;left:-12%;top:9px;width:13%;height:10px;border:1.5px solid #748ca3;border-radius:3px 0 0 3px;background:linear-gradient(#e7f0f3,#bfd2dd,#f1f4eb)}
+.oral-tip::before{content:'';position:absolute;right:0;top:-4px;width:45%;height:15px;border:1px solid #9aaebf;border-radius:2px;background:#d9e7eb}
+.oral-rod{position:absolute;left:var(--dose-level);top:11px;width:110%;height:7px;border:1px solid #9aa4b5;border-radius:3px;background:linear-gradient(#fffdf0,#d1d5df);pointer-events:none}
+.oral-handle{position:absolute;right:-12px;top:50%;transform:translateY(-50%);width:25px;height:46px;cursor:ew-resize;z-index:4;touch-action:none;pointer-events:auto}
+.oral-handle::after{content:'';position:absolute;right:7px;top:6px;width:9px;height:31px;border:1.5px solid #738da2;border-radius:4px;background:linear-gradient(90deg,#d1e1e6,#fbfdee 55%,#cfdae5)}
+.oral-tube{position:absolute;inset:0;border:1.5px solid #718da5;border-radius:5px 3px 3px 5px;background:linear-gradient(#e1eff4c7,#fbfffb99 38%,#c1d7e573 80%,#f0f7f5cc);box-shadow:inset 0 2px 0 #fff9;pointer-events:none}
+.oral-tube::after{content:'';position:absolute;right:-3px;top:-4px;bottom:-4px;border-right:3px double #7f97aa}
+.oral-fluid{position:absolute;inset:1px auto 1px 0;width:var(--dose-level);background:linear-gradient(0deg,#edb262,#ffdb92 55%,#f0b967);border-radius:3px 0 0 3px;box-shadow:inset 0 2px 2px #fff3c5}
+.oral-gasket{position:absolute;left:var(--dose-level);top:1px;bottom:1px;width:5px;transform:translateX(-1px);border-block:1px solid #526071;border-radius:2px;background:linear-gradient(90deg,#52647b,#8e9eaf 55%,#53647a)}
+.oral-marks{position:absolute;left:0;right:0;top:1px;height:16px;pointer-events:none}
+.oral-marks i{position:absolute;top:0;width:1px;height:6px;background:#526373;font-style:normal}
+.oral-marks .major{height:10px}.oral-marks b{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);font:650 .71rem/1.15 'DM Sans',sans-serif;color:#424e64;white-space:nowrap}
+.oral-slider{appearance:none;-webkit-appearance:none;position:absolute;z-index:2;left:-8px;top:-12px;width:calc(100% + 16px);height:52px;margin:0;padding:0!important;background:transparent!important;border:0!important;border-radius:5px;opacity:0;touch-action:pan-y;cursor:ew-resize}
+.oral-slider::-webkit-slider-runnable-track{height:26px;background:transparent}
+.oral-slider::-moz-range-track{height:26px;background:transparent}
+.oral-slider::-webkit-slider-thumb{appearance:none;width:16px;height:26px;background:transparent}
+.oral-slider::-moz-range-thumb{width:16px;height:26px;background:transparent;border:0}
+.oral-model:has(.oral-slider:focus-visible){outline:3px solid #86631d;outline-offset:0;border-radius:7px}
+.oral-instrument[data-state=outside] .oral-gasket{opacity:.48}
+.oral-instrument[data-state=outside] [data-scale-note]{color:#73522c}
+@media(max-width:550px){.oral-instrument{padding-inline:10px}.oral-model{height:78px}.oral-marks b{font-size:.67rem}}
+@media(forced-colors:active){.oral-slider{opacity:1!important;appearance:auto}.oral-tube,.oral-handle::after,.oral-fluid,.oral-gasket{border:1px solid CanvasText}.oral-marks i{background:CanvasText}}

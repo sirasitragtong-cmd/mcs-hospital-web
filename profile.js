@@ -1,3 +1,4 @@
+import {validateShift} from './shift.js';
 import { act, getState, getMode, setMode, restoreState, CASES, CATALOG, OPTIONS, LIMITS } from './engine.js';
 import { icon } from './icons.js';
 import {CLINICAL_KEY,cleanClinical,clinicalForExport,clinicalForRestore} from './clinical-backup.js';
@@ -158,6 +159,7 @@ function cleanState(input) {
   if (result.requests.slice(1).some(r=>!['received','rejected'].includes(r.status))) invalid();
   if (s.campus!=null) result.campus=cleanCampus(s.campus);
   if (s.learning!=null) result.learning=cleanLearning(s.learning);
+  if (s.shift!=null) result.shift=validateShift(s.shift);
   return result;
 }
 export function validateBackup(input) {

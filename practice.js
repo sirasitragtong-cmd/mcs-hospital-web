@@ -34,6 +34,28 @@ function recordedAnswer(q,record,index){
   return q.inputUnit&&raw!=null?raw+' '+q.inputUnit:q.options[record.answers[index]];
 }
 
+function syringeControl(){
+  const marks=Array.from({length:21},(_,i)=>'<i class="'+(i%2?'minor':'major')+'" style="left:'+i*5+'%">'+(i%4===0?'<b>'+i/2+'</b>':'')+'</i>').join('');
+  return '<section class="oral-instrument" aria-label="กระบอกตวงยาทางปาก">'
+    +'<header><strong>กระบอกตวงยาทางปาก</strong><span data-measurement>— mL</span></header>'
+    +'<div class="oral-model"><div class="oral-scale"><div class="oral-tip" aria-hidden="true"></div><div class="oral-rod" aria-hidden="true"><i class="oral-handle"></i></div>'
+    +'<div class="oral-tube" aria-hidden="true"><i class="oral-fluid"></i><i class="oral-gasket"></i></div><div class="oral-marks" aria-hidden="true">'+marks+'</div>'
+    +'<input class="oral-slider" type="range" min="0" max="10" step="0.1" value="0" aria-label="ตวงปริมาตรยา 0 ถึง 10 มิลลิลิตร"></div></div>'
+    +'<small data-scale-note>ลากลูกสูบหรือใช้ปุ่มลูกศรเพื่อปรับทีละ 0.1 mL</small></section>';
+}
+function showMeasurement(field){
+  const widget=field.form.querySelector('.oral-instrument');
+  if(!widget)return;
+  const raw=field.value.trim(),n=parseQuantity(raw),valid=n!==null&&n<=10;
+  const range=widget.querySelector('.oral-slider');
+  widget.style.setProperty('--dose-level',valid?n*10+'%':'0%');
+  widget.dataset.state=valid?'filled':n===null?'empty':'outside';
+  range.value=String(valid?n:0);
+  range.setAttribute('aria-valuetext',valid?raw+' มิลลิลิตร':n===null?'ยังไม่ได้ตวง':'ค่าที่พิมพ์อยู่นอกสเกล');
+  widget.querySelector('[data-measurement]').textContent=(n===null?'—':raw)+' mL';
+  widget.querySelector('[data-scale-note]').textContent=n!==null&&!valid?'ค่าที่พิมพ์อยู่นอกสเกล 0–10 mL คำตอบยังคงตามที่พิมพ์':'ลากลูกสูบหรือใช้ปุ่มลูกศรเพื่อปรับทีละ 0.1 mL';
+}
+
 export function checkPracticeCase(c) {
   const ok = valid => requireState(valid,'รายละเอียดโจทย์ไม่ตรงกับรูปแบบของคลัง');
   ok(c && allowedId(c.id) && isText(c.title,240) && ['incident','simulation'].includes(c.kind));
@@ -213,6 +235,7 @@ function workstation(c,work,{compact=false,score=''}={}){
     '<div class="rx-record-content" id="rx-record-content"><p class="rx-setting">'+icon('location',16)+h(c.setting)+'</p><p class="rx-brief">'+h(c.brief)+'</p><dl class="rx-facts">'+facts+'</dl></div></section><div class="rx-decisions">'+work+'</div></div></section>';
 }
 export async function renderPractice(root,ctx={}){
+  const go=hash=>{if(ctx.openPractice)ctx.openPractice(hash.replace(/^#?practice\/?/,''));else location.hash=hash;};
   const page=document.createElement('section');page.className='rx-practice';root.replaceChildren(page);
   page.innerHTML='<h1>โจทย์เภสัชกรรม</h1><p role="status">กำลังเปิดแฟ้มโจทย์…</p>';
   let bank;
@@ -272,6 +295,7 @@ export async function renderPractice(root,ctx={}){
     if(q.inputUnit){
       const raw=a.quantities?.[i]??(a.answers[i]===null?'':String(optionQuantity(q,q.options[a.answers[i]])));
       input='<label class="rx-quantity"><span>คำตอบของคุณ ('+h(q.inputUnit)+')</span><span class="rx-quantity-entry"><input name="rx-quantity" type="text" inputmode="decimal" maxlength="22" autocomplete="off" required value="'+h(raw)+'"><strong aria-hidden="true">'+h(q.inputUnit)+'</strong></span></label><p class="rx-number-error" role="status"></p>';
+      if(c.id==='amoxicillin-volume'&&q.inputUnit==='mL')input=syringeControl()+input;
     }else{
       input='<div class="rx-options">'+q.options.map((v,j)=>'<label class="rx-option"><input type="radio" name="rx-choice" value="'+j+'" '+(a.answers[i]===j?'checked':'')+' required><span class="rx-letter">'+choices[j]+'</span><span>'+h(v)+'</span></label>').join('')+'</div>';
     }
@@ -301,11 +325,13 @@ export async function renderPractice(root,ctx={}){
     else if(ctx.caseId&&!c&&!historyRoute)page.innerHTML='<div class="rx-paper"><h1>ไม่พบโจทย์ที่เลือก</h1><a href="#practice">กลับไปเลือกโจทย์</a></div>';
     else if(!c)page.innerHTML=catalogue(s);
     else{const a=s.drafts[c.id];page.innerHTML=matchesDraft(a,c)?a.phase==='review'?review(c,a):answer(c,a):brief(c,s);}
+    const field=page.querySelector('[name="rx-quantity"]');
+    if(field)showMeasurement(field);
     if(notice){const alert=document.createElement('p');alert.className='rx-alert';alert.setAttribute('role','alert');alert.textContent=notice;page.prepend(alert);}
   }
   function returnToCatalog(){
     resultId=null;tab='catalog';notice='';
-    if(ctx.caseId){location.hash='practice';return}paint();
+    if(ctx.caseId){go('practice');return}paint();
   }
   async function apply(type,selected,arg={}){
     if(busy)return;
@@ -314,10 +340,10 @@ export async function renderPractice(root,ctx={}){
       const model=current(),run=()=>model.act(type,selected,arg);
       const s=getMode()==='device'&&globalThis.navigator?.locks?await navigator.locks.request(STORAGE,run):run();
       if(!page.isConnected||model!==current())return;
-      if(type==='start' && selected.id!==ctx.caseId){location.hash=link(selected.id);return;}
+      if(type==='start' && selected.id!==ctx.caseId){go(link(selected.id));return;}
       if(type==='submit'){
         const saved=s.history.find(r=>r.id===arg.id);
-        if(saved){location.hash=resultLink(saved.id);return;}
+        if(saved){ctx.onPracticeComplete?.(saved);go(resultLink(saved.id));return;}
       }
       if(type==='answer'){
         const form=page.querySelector('[data-form="answer"]');if(form)form.querySelector('[type="submit"]').disabled=false;
@@ -326,12 +352,44 @@ export async function renderPractice(root,ctx={}){
       }else{paint();page.querySelector('.rx-question legend,.rx-check h2')?.focus({preventScroll:true});}
     }catch(e){notice=e.message;paint()}finally{busy=false}
   }
+  function applyMeasuredValue(range){
+    const field=range.form.elements['rx-quantity'];
+    field.value=range.value;
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  // A zero setting is a response only when the learner explicitly selects it.
+  page.addEventListener('pointerup',e=>{
+    if(e.target.matches('.oral-slider')&&e.target.form.elements['rx-quantity'].value==='')applyMeasuredValue(e.target);
+  });
+  page.addEventListener('keydown',e=>{
+    if(e.key==='Home'&&e.target.matches('.oral-slider')&&e.target.form.elements['rx-quantity'].value===''){
+      e.target.value='0';applyMeasuredValue(e.target);
+    }
+  });
+  let handleDrag=null;
+  page.onpointerdown=e=>{
+    const handle=e.target.closest('.oral-handle');
+    if(!handle||!e.isPrimary||e.button!==0)return;
+    const scale=handle.closest('.oral-scale'),range=scale.querySelector('.oral-slider');
+    handle.setPointerCapture(e.pointerId);
+    handleDrag={handle,range,start:e.clientX,initial:Number(range.value),width:scale.getBoundingClientRect().width};
+    e.preventDefault();range.focus({preventScroll:true});
+  };
+  page.onpointermove=e=>{
+    if(!handleDrag||!handleDrag.handle.hasPointerCapture(e.pointerId))return;
+    const {range,initial,start,width}=handleDrag;
+    const next=Math.max(0,Math.min(10,Math.round(10*(initial+(e.clientX-start)*10/width))/10));
+    if(Number(range.value)!==next){range.value=String(next);applyMeasuredValue(range);}
+  };
+  page.addEventListener('lostpointercapture',()=>{handleDrag=null;});
   page.oninput=e=>{
     const el=e.target;
+    if(el.matches('.oral-slider')){applyMeasuredValue(el);return;}
     if(el.name!=='rx-quantity'||!c)return;
     const a=current().read().drafts[c.id];if(!a)return;
     const numeric=parseQuantity(el.value)!==null,raw=numeric?el.value.trim():'',invalid=!numeric&&el.value!=='';
     el.setAttribute('aria-invalid',String(invalid));
+    showMeasurement(el);
     el.form.querySelector('.rx-number-error').textContent=invalid?'กรอกเป็นจำนวน เช่น 2 หรือ 2.5':'';
     el.form.querySelector('[type="submit"]').disabled=!numeric;
     const count=a.answers.filter((n,i)=>n!==null&&i!==a.index).length+Number(numeric);
@@ -359,14 +417,14 @@ export async function renderPractice(root,ctx={}){
       record.dataset.folded=String(!expanded);btn.setAttribute('aria-expanded',String(expanded));return;
     }
     if(op==='back'){e.preventDefault();returnToCatalog();return}
-    if(op==='history'||op==='catalog'){const target=op==='history'?'#practice/history':'#practice';if(location.hash!==target)location.hash=target;else{tab=op;resultId=null;paint()}return}
+    if(op==='history'||op==='catalog'){const target=op==='history'?'#practice/history':'#practice';if(ctx.openPractice||location.hash!==target)go(target);else{tab=op;resultId=null;paint()}return}
     if(op==='clear'){kind='';category='';saveFilters(category,kind);paint();return}
     if(op==='pick'){
       const {items}=nextChoice(filtered(),s);
       if(items.length)await apply('start',items[Math.floor(Math.random()*items.length)]);
       return;
     }
-    if(op==='result'){location.hash=resultLink(btn.dataset.id);return}
+    if(op==='result'){go(resultLink(btn.dataset.id));return}
     if(op==='again'){
       const item=byId.get(btn.dataset.id);if(!item)return;
       resultId=null;await apply('start',item);

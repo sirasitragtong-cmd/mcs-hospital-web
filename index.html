@@ -19,7 +19,9 @@
   <link rel="stylesheet" href="./practice.css">
   <link rel="stylesheet" href="./pdf-theme.css">
   <link rel="stylesheet" href="./demo-layout.css">
-  <link rel="stylesheet" href="./map-layout.css">
+  <link rel="stylesheet" href="./game.css">
+  <link rel="stylesheet" href="./instrument.css">
+  <script type="importmap">{"imports":{"./engine.js":"./engine.js?v=3","./practice.js":"./practice.js?v=3","./campus.js?v=2":"./campus.js?v=3","./profile.js?v=2":"./profile.js?v=3","./profile.js":"./profile.js?v=3","./hospital.js":"./hospital.js?v=3"}}</script>
 </head>
 <body data-screen="welcome">
   <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
@@ -36,13 +38,13 @@
       <strong id="crumb"></strong></div>
       <nav class="hud-links" aria-label="ทางลัด"><a href="#map" aria-label="แผนผังโรงพยาบาล"><span data-icon="building"></span><span>แผนผัง</span></a><a href="#practice" aria-label="โจทย์เภสัชกรรม"><span data-icon="pill"></span><span>ห้องจ่ายยา</span></a><a href="#missions" id="xp" aria-label="รางวัล XP และภารกิจ">0 XP</a></nav>
     </header>
-    <main id="main" tabindex="-1"></main>
+    <main id="main" tabindex="-1"><p class="game-loading" role="status">กำลังเปิดโรงพยาบาล MCS…</p></main>
   </div>
   <dialog id="guide" aria-labelledby="guide-title"><div class="guide-head"><img class="tour-banner" src="./assets/demo/tutorial-heading.webp" width="233" height="49" alt="แนะนำการเล่นเบื้องต้น"><button id="guide-close" aria-label="ปิดคู่มือ"><span data-icon="close"></span></button></div>
     <section id="tour-page" aria-live="polite"></section><div class="tour-footer"><button class="demo-secondary" id="tour-prev">‹ ก่อนหน้า</button><button class="demo-gold" id="tour-next">ถัดไป ›</button></div>
   </dialog>
   <div id="notice" role="status" aria-live="polite"></div>
   <noscript>เปิด JavaScript เพื่อเริ่มฝึกในโรงพยาบาล MCS</noscript>
-  <script type="module" src="./app.js?v=2"></script>
+  <script type="module" src="./app.js?v=3"></script>
 </body>
 </html>

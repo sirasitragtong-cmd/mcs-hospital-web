@@ -1,3 +1,4 @@
+import {advanceShift} from './shift.js';
 // All products and worksheets are fictional practice material. Quantities are cartons.
 export const CATALOG = [
   { id: 'A', name: 'กล่องฝึก A', strength: 'SIM-A1', form: 'กล่องฝึกสีฟ้า' },
@@ -308,6 +309,7 @@ function warehouse(s, op, p, time, makeId) {
 }
 
 function apply(s, op, p, time, makeId, random) {
+  if(op==='hospitalShift')return advanceShift(s,p,time);
   if(['visit','registerMission','claimMission'].includes(op)) return campusAction(s,op,p);
   if(op==='setGroup') {
     if(p.group!=='all'&&!Object.hasOwn(groups,p.group)) fail('ไม่พบกลุ่มใบงาน');
