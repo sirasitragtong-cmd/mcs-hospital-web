@@ -1,6 +1,7 @@
 import { act, getState, getMode, setMode, restoreState, CASES, CATALOG, OPTIONS, LIMITS } from './engine.js';
 import { icon } from './icons.js';
 import {CLINICAL_KEY,cleanClinical,clinicalForExport,clinicalForRestore} from './clinical-backup.js';
+import {PRACTICE_STORAGE_KEY,validatePracticeProgress,exportPracticeProgress,restorePracticeProgress} from './practice.js';
 
 const PROFILE_KEY = 'mcs-hospital-profile-v1';
 const WORKSPACE_KEY = 'mcs-hospital-workspace-v1';
@@ -61,6 +62,11 @@ export function getProfile() {
   const mode=getMode(), identity=mode === 'device' ? readIdentity() : null;
   return {mode, name:identity?.name || (mode === 'guest' ? 'ผู้เยี่ยมชม' : 'ผู้ฝึกประจำเครื่อง'), registered:!!identity,
     group:getState().group || 'all', createdAt:identity?.createdAt ?? null};
+}
+export function saveDeviceNickname(value) {
+  if (getMode()!=='device') throw new Error('ใช้โปรไฟล์บนเครื่องเพื่อบันทึกชื่อเล่น');
+  const current=readIdentity();
+  writeIdentity({name:cleanName(value),createdAt:current?.createdAt??Date.now()});
 }
 
 function queueEntry(input, serial) {
@@ -160,11 +166,13 @@ export function validateBackup(input) {
   const identity=backup.profile==null?null:{name:cleanName(obj(backup.profile).name),createdAt:time(backup.profile.createdAt)};
   const checked={format:BACKUP_KIND,version:1,exportedAt:time(backup.exportedAt),profile:identity,workspace:cleanState(backup.workspace)};
   if(own(backup,'clinical'))checked.clinical=cleanClinical(backup.clinical);
+  if(own(backup,'practice'))checked.practice=validatePracticeProgress(backup.practice);
   return checked;
 }
-function makeBackup() {
+export function makeBackup() {
   if (getMode()!=='device') throw new Error('กลับไปโปรไฟล์ประจำเครื่องก่อนสำรองข้อมูล');
-  return validateBackup({format:BACKUP_KIND,version:1,exportedAt:Date.now(),profile:readIdentity(),workspace:getState(),clinical:clinicalForExport()});
+  return validateBackup({format:BACKUP_KIND,version:1,exportedAt:Date.now(),profile:readIdentity(),
+    workspace:getState(),clinical:clinicalForExport(),practice:exportPracticeProgress()});
 }
 function downloadBackup() {
   const backup=makeBackup();
@@ -176,32 +184,36 @@ function downloadBackup() {
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
   return backup.clinical.skippedAttempt?'สร้างไฟล์สำรองแล้ว ใบงานคลินิกที่กรอกไม่ครบถูกข้าม':'สร้างไฟล์สำรองแล้ว';
 }
-function applyBackup(backup,clinicalPlan) {
+export function applyBackup(backup,clinicalPlan) {
   if (getMode()!=='device') throw new Error('กลับไปโปรไฟล์ประจำเครื่องก่อนนำเข้าข้อมูล');
-  const checked=validateBackup(backup), previousIdentity=readIdentity(), previousState=getState();
-  let previousRaw, previousClinical, workspaceChanged=false, clinicalChanged=false, identityChanged=false, engineChanged=false;
+  const checked=validateBackup(backup), previousState=getState();
+  if(Boolean(checked.clinical)!==Boolean(clinicalPlan))invalid();
+  const writes=[
+    [WORKSPACE_KEY,JSON.stringify(checked.workspace)],
+    [PROFILE_KEY,checked.profile ? JSON.stringify({version:1,...checked.profile}) : null],
+  ];
+  if(clinicalPlan)writes.push([CLINICAL_KEY,JSON.stringify(clinicalPlan.state)]);
+  if(checked.practice)writes.push([PRACTICE_STORAGE_KEY,JSON.stringify(checked.practice)]);
+  const applied=[];
+  let engineChanged=false;
+  function store(key,raw) {
+    if(raw===null)localStorage.removeItem(key);
+    else localStorage.setItem(key,raw);
+  }
   try {
-    previousRaw=localStorage.getItem(WORKSPACE_KEY);
-    if(checked.clinical && !clinicalPlan)invalid();
-    if(clinicalPlan)previousClinical=localStorage.getItem(CLINICAL_KEY);
-    // This first write checks the real replacement size before changing the in-memory engine.
-    localStorage.setItem(WORKSPACE_KEY,JSON.stringify(checked.workspace));workspaceChanged=true;
-    if(clinicalPlan){localStorage.setItem(CLINICAL_KEY,JSON.stringify(clinicalPlan.state));clinicalChanged=true;}
-    writeIdentity(checked.profile);identityChanged=true;
+    // Ordinary practice and workspace writes can fall back to memory. Imports must fit on disk.
+    for(const [key,value] of writes){
+      const before=localStorage.getItem(key);
+      store(key,value);
+      applied.push([key,before]);
+    }
     const restored=restoreState(checked.workspace);engineChanged=true;
     const encoded=JSON.stringify(restored);
     if (localStorage.getItem(WORKSPACE_KEY)!==encoded) localStorage.setItem(WORKSPACE_KEY,encoded);
+    if(checked.practice)restorePracticeProgress(checked.practice);
   } catch {
     if (engineChanged) restoreState(previousState);
-    if(clinicalChanged){
-      if(previousClinical===null)localStorage.removeItem(CLINICAL_KEY);
-      else localStorage.setItem(CLINICAL_KEY,previousClinical);
-    }
-    if (workspaceChanged) {
-      if (previousRaw===null) localStorage.removeItem(WORKSPACE_KEY);
-      else localStorage.setItem(WORKSPACE_KEY,previousRaw);
-    }
-    if (identityChanged) writeIdentity(previousIdentity);
+    for(const [key,before] of applied.reverse())store(key,before);
     throw new Error('บันทึกไฟล์สำรองลงเครื่องไม่ได้ กรุณาตรวจพื้นที่จัดเก็บแล้วลองอีกครั้ง');
   }
 }
@@ -223,7 +235,7 @@ function identityView(p,s) {
   body+=card(p.registered?'ชื่อที่แสดง':'ลงทะเบียนบนเครื่องนี้',
     '<p>'+(p.registered?'ลงทะเบียนเมื่อ '+escape(readableDay(p.createdAt)):'ตั้งชื่อเล่นเพื่อใช้ในพื้นที่ฝึกของเบราว์เซอร์นี้ คิวและผลฝึกที่ทำไว้จะอยู่ในโปรไฟล์เดียวกัน')+'</p>'+
     '<form class="pf-form-line" data-pf-form="identity"><label>ชื่อเล่น<input name="nickname" type="text" autocomplete="nickname" required maxlength="96" value="'+escape(p.registered?p.name:'')+'"></label><button class="pf-btn">'+(p.registered?'บันทึกชื่อ':'ลงทะเบียน')+'</button></form>');
-  body+=card('ใช้ความคืบหน้าบนอุปกรณ์อื่น','<p>ส่งออกคิว คลัง ภารกิจ ใบงานคลินิกที่พักไว้ และผลล่าสุดเป็นไฟล์ JSON จากนั้นเปิด MCS บนเครื่องใหม่แล้วนำเข้าไฟล์นั้น ข้อมูลฝึกเก็บในเบราว์เซอร์ของแต่ละเครื่อง</p>'+
+  body+=card('ใช้ความคืบหน้าบนอุปกรณ์อื่น','<p>ไฟล์สำรองเก็บคิว คลัง ภารกิจ ใบงานคลินิก รวมถึงคำตอบที่ทำค้าง ผลล่าสุด และสถิติโจทย์เภสัชกรรม หากต้องการฝึกต่อบนเครื่องใหม่ ให้เปิด MCS แล้วนำเข้าไฟล์ JSON ที่ส่งออกจากที่นี่</p>'+
     '<div class="pf-actions">'+action('export','ส่งออกไฟล์สำรอง')+action('pick-file','นำเข้าไฟล์สำรอง',true)+'</div><input type="file" data-pf-file accept=".json,application/json" hidden>');
   return body+card('ทดลองแบบผู้เยี่ยมชม','<p>เปิดพื้นที่ฝึกชั่วคราว แล้วกลับมาเล่นต่อด้วยโปรไฟล์นี้ได้</p><div class="pf-actions">'+action('guest','เข้าโหมดผู้เยี่ยมชม',true)+'</div>');
 }
@@ -267,7 +279,7 @@ export function renderProfile(root,route,ctx) {
     event.preventDefault(); const data=new FormData(form);
     try {
       if (form.dataset.pfForm==='identity') {
-        const current=readIdentity();writeIdentity({name:cleanName(data.get('nickname')),createdAt:current?.createdAt??Date.now()});
+        saveDeviceNickname(data.get('nickname'));
         rerender(current?'บันทึกชื่อแล้ว':'สร้างโปรไฟล์ประจำเครื่องแล้ว');
       } else {
         const group=oneOf(data.get('group'),Object.keys(groups)), mode=oneOf(data.get('learningMode'),Object.keys(modes));
@@ -304,7 +316,9 @@ export function renderProfile(root,route,ctx) {
       const s=backup.workspace,who=backup.profile?.name||'ผู้ฝึกประจำเครื่อง';
       const clinical=plan?' · ผลคลินิก '+plan.state.results.length+' ครั้ง'+(plan.state.attempt?' · มีใบงานพักไว้ 1 ใบ':'')+
         (plan.messages.length?' · '+plan.messages.join(' · '):''):' · ไฟล์รุ่นเดิมนี้เก็บข้อมูลคลินิกบนเครื่องไว้ตามเดิม';
-      ask('แทนที่ข้อมูลบนเครื่องนี้หรือไม่',who+' · สำรองเมื่อ '+readableDay(backup.exportedAt)+' · คิวรอ '+s.queue.length+' · ประวัติ '+s.history.length+' ใบงาน'+clinical+' การยืนยันจะแทนที่ข้อมูลที่ระบุของโปรไฟล์ประจำเครื่อง','ยืนยันนำเข้า',()=>{applyBackup(backup,plan);rerender('นำเข้าความคืบหน้าแล้ว');});
+      const practice=backup.practice ? ' · โจทย์เภสัชกรรมที่ทำค้าง '+Object.keys(backup.practice.drafts).length+' แฟ้ม · ผลล่าสุด '+backup.practice.history.length+' ครั้ง'
+        : ' · โจทย์เภสัชกรรมบนเครื่องจะคงเดิม';
+      ask('แทนที่ข้อมูลบนเครื่องนี้หรือไม่',who+' · สำรองเมื่อ '+readableDay(backup.exportedAt)+' · คิวรอ '+s.queue.length+' · ประวัติ '+s.history.length+' ใบงาน'+clinical+practice+' การยืนยันจะแทนที่ข้อมูลที่ระบุของโปรไฟล์ประจำเครื่อง','ยืนยันนำเข้า',()=>{applyBackup(backup,plan);rerender('นำเข้าความคืบหน้าแล้ว');});
     } catch(error) {if(wrapper.isConnected&&revision===fileRevision)report(error.message,true);}
   });
 }

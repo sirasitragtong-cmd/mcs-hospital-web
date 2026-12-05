@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#115b50">
-  <meta name="description" content="พื้นที่ฝึกงานเภสัชกรรม MCS รับคิว ตรวจใบงาน เบิกกล่องฝึก และดูผลการฝึกของคุณ">
-  <title>MCS · พื้นที่ฝึกเภสัชกรรม</title>
-  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#efeafb">
+  <meta name="description" content="เข้าเวรโรงพยาบาล MCS ฝึกตัดสินใจในโจทย์เภสัชกรรมจากเหตุการณ์ที่มีรายงานและสถานการณ์จำลอง พร้อมเฉลยและแหล่งอ้างอิง">
+  <title>MCS · โรงพยาบาลจำลอง</title>
+  <link rel="icon" href="./assets/demo/pharmacist.webp" type="image/webp">
   <link rel="preload" href="./assets/noto-thai.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./stations.css">
@@ -16,34 +16,33 @@
   <link rel="stylesheet" href="./authoring.css">
   <link rel="stylesheet" href="./scoreboard.css">
   <link rel="stylesheet" href="./assessment.css">
+  <link rel="stylesheet" href="./practice.css">
+  <link rel="stylesheet" href="./pdf-theme.css">
+  <link rel="stylesheet" href="./demo-layout.css">
+  <link rel="stylesheet" href="./map-layout.css">
 </head>
-<body>
+<body data-screen="welcome">
   <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
   <div id="scrim" hidden></div>
-  <aside class="sidebar" id="side" aria-label="แถบนำทาง">
-    <a class="brand" href="#welcome" aria-label="MCS หน้ายินดีต้อนรับ"><img src="./assets/mark.svg" alt="" width="45" height="45"><span><b>MCS</b><small>Micro Care Simulation</small></span></a>
-    <div class="nav-caption">พื้นที่ทำงาน</div>
+  <aside class="sidebar" id="side" aria-label="เมนูโรงพยาบาล" inert>
+    <div class="drawer-head"><a href="#welcome" aria-label="MCS หน้าเริ่ม"><img src="./assets/demo/wordmark.webp" alt="MCS" width="120" height="43"></a><button id="menu-close" aria-label="ปิดเมนู"><span data-icon="close"></span></button></div>
     <nav id="nav" aria-label="เมนูหลัก"></nav>
-    <div class="side-foot">
-      <button class="guide-trigger" data-guide><span data-icon="book"></span>คู่มือการใช้งาน</button>
-      <a class="account" href="#profile"><span class="avatar" data-icon="user"></span><span><strong id="memberName">ผู้ฝึกปฏิบัติ</strong><small id="memberMode">โปรไฟล์บนอุปกรณ์นี้</small></span></a>
-    </div>
+    <div class="side-foot"><button class="guide-trigger" data-guide><span data-icon="book"></span>คู่มือการฝึก</button>
+      <a class="account" href="#profile"><span class="avatar" data-icon="user"></span><span><strong id="memberName"></strong><small id="memberMode"></small></span></a></div>
   </aside>
   <div class="workspace">
-    <header class="topbar">
-      <div class="breadcrumbs"><button id="menu" aria-expanded="false" aria-controls="side" aria-label="เปิดเมนู"><span data-icon="menu"></span></button><span data-icon="building"></span><span class="crumb-parent">พื้นที่ฝึกปฏิบัติ</span><span class="slash">/</span><strong id="crumb">ภาพรวม</strong></div>
-      <span class="top-date"><span data-icon="calendar"></span><time id="today"></time></span>
+    <header class="topbar"><div class="breadcrumbs"><button id="menu" aria-expanded="false" aria-controls="side" aria-label="เปิดเมนู"><span data-icon="menu"></span></button>
+      <a class="hud-brand" href="#home" aria-label="กลับโรงพยาบาล"><img src="./assets/demo/wordmark.webp" alt="" width="96" height="35"></a>
+      <strong id="crumb"></strong></div>
+      <nav class="hud-links" aria-label="ทางลัด"><a href="#map" aria-label="แผนผังโรงพยาบาล"><span data-icon="building"></span><span>แผนผัง</span></a><a href="#practice" aria-label="โจทย์เภสัชกรรม"><span data-icon="pill"></span><span>ห้องจ่ายยา</span></a><a href="#missions" id="xp" aria-label="รางวัล XP และภารกิจ">0 XP</a></nav>
     </header>
     <main id="main" tabindex="-1"></main>
   </div>
-  <dialog id="guide" aria-labelledby="guide-title">
-    <div class="guide-head"><span class="guide-ico" data-icon="book"></span><button id="guide-close" aria-label="ปิดคู่มือ"><span data-icon="close"></span></button></div>
-    <h2 id="guide-title">คู่มือการฝึก</h2>
-    <ol><li><b>รับคิวที่ห้องจ่ายยา</b><p>เลือกใบงาน อ่านคำสั่ง แล้วกรอกฉลากและจำนวนของกล่องฝึก</p></li><li><b>ตรวจของก่อนยืนยัน</b><p>ถ้าของไม่พอ ให้พักใบงาน ไปเบิกของที่คลัง และตรวจป้าย ความแรง จำนวน และวันหมดอายุก่อนรับเข้า</p></li><li><b>ตรวจทานและดูผล</b><p>กลับไปทำใบงานจนจบ แล้วเปิดประวัติเพื่อดูผลรายช่องและเหตุผล</p></li></ol>
-    <p class="local-note">แบบฝึกใช้ข้อมูลสมมติ ความคืบหน้าบันทึกในเบราว์เซอร์และอุปกรณ์ที่คุณใช้</p>
+  <dialog id="guide" aria-labelledby="guide-title"><div class="guide-head"><img class="tour-banner" src="./assets/demo/tutorial-heading.webp" width="233" height="49" alt="แนะนำการเล่นเบื้องต้น"><button id="guide-close" aria-label="ปิดคู่มือ"><span data-icon="close"></span></button></div>
+    <section id="tour-page" aria-live="polite"></section><div class="tour-footer"><button class="demo-secondary" id="tour-prev">‹ ก่อนหน้า</button><button class="demo-gold" id="tour-next">ถัดไป ›</button></div>
   </dialog>
   <div id="notice" role="status" aria-live="polite"></div>
-  <noscript>เปิด JavaScript เพื่อใช้งานใบงานและคลังฝึกในเว็บไซต์นี้</noscript>
-  <script type="module" src="./app.js"></script>
+  <noscript>เปิด JavaScript เพื่อเริ่มฝึกในโรงพยาบาล MCS</noscript>
+  <script type="module" src="./app.js?v=2"></script>
 </body>
 </html>

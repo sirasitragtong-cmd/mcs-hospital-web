@@ -1,5 +1,5 @@
 import { getState, campusProgress } from './engine.js';
-import { getProfile, validateBackup } from './profile.js';
+import { getProfile, validateBackup } from './profile.js?v=2';
 import { icon } from './icons.js';
 
 const key='mcs-hospital-classroom-scores-v1';
