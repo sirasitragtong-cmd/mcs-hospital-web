@@ -11,7 +11,7 @@ const districts={
  Pharmacy:['#27b992','#236c6a','#98eac1','PHARMACY','pill'],
  OPD:['#5cc5ed','#376998','#c4f3f7','OUTPATIENT','scope'],
  Ward:['#638cce','#4a5587','#bed4f5','WARD','moon'],
- Storage:['#4bba8f','#34696d','#b5eab0','DRUG STORE','bottle'],
+ Storage:['#4bba8f','#34696d','#b5eab0','MEDICINE STORE','bottle'],
  Dental:['#f580a8','#a6507b','#ffd5d7','DENTAL','tooth'],
  Meeting:['#cca3ed','#715588','#ead5ff','MEETING','speech'],
  Lab:['#9e8bdc','#635682','#ded1ff','LABORATORY','flask']
@@ -196,13 +196,13 @@ function surface(c,floor){
     promenade(c,[[56,487],[1144,487]],42,false);
     promenade(c,[[433,91],[433,488],[433,597]],39,false);
     promenade(c,[[766,85],[766,488],[766,597]],39,false);
-    // Centre junctions use the same asphalt as the adjoining paths.
-    for(const x of [433,766])for(const y of [253,487])box(c,x-19.5,y-21,39,42,'#69797b',null,1);
+    // Keep circulation lanes continuous at the polished terrazzo junctions.
+    for(const x of [433,766])for(const y of [253,487])box(c,x-19.5,y-21,39,42,'#b8c5ad',null,1);
   }
   for(const y of roof?[221,448]:[253,487]){
-    const roadWidth=roof?33:40;for(const x of (roof?[408,785]:[401,800]))crosswalk(c,x,y,roadWidth,roof);
+    const width=roof?33:40;for(const x of (roof?[408,785]:[401,800]))tileInsets(c,x,y,width,roof);
   }
-  if(!roof){crosswalk(c,600,487,39,false);crosswalk(c,600,253,41,false);}
+  if(!roof){tileInsets(c,600,487,39,false);tileInsets(c,600,253,41,false);}
   const center=roof?[600,459]:[600,517];
   tileBadge(c,center[0],center[1],roof);
   // Short parapets on the outer ledge leave the playable lawn and footpaths open.
@@ -214,13 +214,27 @@ function surface(c,floor){
 }
 function promenade(c,pts,w,roof) {
   const flat=pts.flat();c.save();c.lineCap='butt';c.lineJoin='round';
-  line(c,flat,roof?'#7c8f92':'#65766d',w+8);
-  line(c,flat,roof?'#f0d8ae':'#f9e4b8',w+5);
-  line(c,flat,roof?'#9cb8b2':'#69797b',w);
-  c.setLineDash(roof?[4,10]:[11,18]);line(c,flat,roof?'#d6e2c7':'#f4d69b',roof?1.7:2.1);c.restore();
+  const field=roof?'#a2c1ad':'#b8c5ad';
+  line(c,flat,roof?'#728d83':'#879e8d',w+7);
+  line(c,flat,roof?'#d3debc':'#eedbb7',w+4);line(c,flat,field,w);
+  for(let i=1;i<pts.length;i++){
+    const [x,y]=pts[i-1],[xx,yy]=pts[i],len=Math.hypot(xx-x,yy-y);
+    if(!len)continue;
+    const dx=(xx-x)/len,dy=(yy-y)/len,half=w*.46;
+    for(let v=26;v<len;v+=33){
+      const px=x+v*dx,py=y+v*dy;
+      line(c,[px-dy*half,py+dx*half,px+dy*half,py-dx*half],roof?'#90ad9c':'#a3b39e',.9);
+      line(c,[px-dy*4,py+dx*4,px+dx*4,py+dy*4,px+dy*4,py-dx*4,px-dx*4,py-dy*4,px-dy*4,py+dx*4],roof?'#b4cbb3':'#cbd2b7',.82);
+    }
+  }
+  c.restore();
 }
-function crosswalk(c,x,y,w,roof) {
-  for(let i=-2;i<=2;i++)poly(c,[x+i*6-2,y-w*.4,x+i*6+1.5,y-w*.4,x+i*6-1,y+w*.41,x+i*6-4.5,y+w*.41],roof?'#f3ebce':'#fff2cc');
+function tileInsets(c,x,y,w,roof){
+  const color=roof?'#dce7c7':'#e9d59d';
+  for(let i=-1;i<=1;i++){
+    const yy=y+i*w*.23;
+    poly(c,[x-5,yy,x,yy-3,x+5,yy,x,yy+3],color,roof?'#7d9d8c':'#a39d7c',.64);
+  }
 }
 function tileBadge(c,x,y,roof){
   at(c,x,y,1,()=>{c.scale(1,.55);
@@ -337,14 +351,14 @@ function panorama(c,floor) {
   const roof=floor===2;
   c.fillStyle=roof?'#93cbea':'#2bb8c7';c.fillRect(0,0,VIEW_WIDTH,VIEW_HEIGHT);
   if(roof){
-    for(let i=0;i<34;i++){
-      const x=(i*227+27)%1841,y=(i*119+52)%901,h=24+(i%5)*11,w=22+(i%4)*5;
-      at(c,x,y,.85,()=>{c.globalAlpha=.45;prism(c,0,0,w,h,12,7,'#76acc6','#d2e2d9','#679bb9','#76a8bd',1);
-        for(let yy=6;yy<h-3;yy+=10)for(let xx=4;xx<w-3;xx+=7)box(c,xx,yy,3,4,'#deeadf',null,1);});
+    // The elevated ward looks down on the same coast; distant buildings stand on land.
+    for(const [x,y,z,v] of [[168,139,.82,1],[318,709,1.04,4],[1495,163,1.1,5],[1632,772,.84,2],[1069,73,.64,6],[71,630,.45,6]]){
+      c.save();c.globalAlpha=.72;islet(c,x,y,z,v);c.restore();
     }
-    for(const [x,y,s] of [[168,165,1.3],[283,715,1.1],[1551,165,.8],[1520,819,1.7]]) at(c,x,y,s,()=>{
-      path(c,'M-55 0 Q-52 -10 -39 -10 Q-33 -27 -16 -22 Q-4 -40 13 -26 Q28 -30 36 -16 Q52 -18 59 -5 Q40 2 -55 0Z','#d6eae8aa');
-    });
+    for(let row=0;row<24;row++)for(let col=0;col<30;col++){
+      const x=col*62+(row%2)*27,y=row*39+(col%3)*4;
+      if((row*7+col*3)%5===0)line(c,[x-6,y,x,y+1,x+10,y-1],'#acd7e4',1.15);
+    }
   }else{
     for(let row=0;row<32;row++)for(let col=0;col<46;col++){
       const k=row*7+col*3,x=col*40+((row%2)*17)+5*Math.sin(k*.9),y=12+row*30+6*Math.sin(k*3.2);
@@ -581,9 +595,7 @@ function exhibits(c,id,p) {
     windowPane(c,22,70,50,32,2);prism(c,22,107,48,13,3,3,p[0],p[2],p[1],ink,1.3);
     box(c,199,69,45,41,'#bf8753',ink,2,1.4);
     for(let j=0;j<3;j++){const x=204+j*12,y=75+j%2*7;box(c,x,y,9,15,cream,ink,.7,.8);line(c,[x+2,y+5,x+7,y+5],'#8e8b87',.8);}
-  }else if(id==='Pharmacy'||id==='Storage'){
-    stock(c,21,66,62,47,3);stock(c,182,66,65,47,id==='Pharmacy'?1:2);
-    if(id==='Storage'){for(let j=0;j<3;j++)prism(c,21+j*16,108+j%2*4,14,11,4,3,'#d59c5c','#f9ce8c','#9a704b',ink,1);}
+
   }else if(id==='Dental'){
     windowPane(c,25,69,52,34,2);screen(c,202,70,34,21);
     line(c,[170,111,184,99,183,82,175,81],ink,3);oval(c,173,83,7,3,'#f6ba60',ink,1.2);
@@ -599,6 +611,105 @@ function exhibits(c,id,p) {
     prism(c,179,103,61,5,6,4,'#bf875e','#efbc82','#9c6c50',ink,1.3);
   }
 }
+// Both pharmacy rooms use the same amber glass, paper labels and teal joinery as the review counter.
+function medicineBay(c,x,y,w,h){
+  // Shelves have a deep back, slim rails and alternating silhouettes for bottles, cartons and foil strips.
+  prism(c,x,y,w,h,4,4,'#4b706b','#bed0ac','#385858',ink,1.35);
+  box(c,x+3,y+3,w-6,h-5,'#a9ba9d',null,.5);
+  const n=Math.floor((w-6)/11);
+  for(let row=0;row<2;row++){
+    const rail=y+Math.round((h-3)*(row+1)/2);
+    for(let j=0;j<n;j++){
+      const xx=x+5+j*(w-9)/n,kind=(row+j*2)%4;
+      if(kind===0){
+        path(c,`M${xx} ${rail-3}v-7q0-2 2-3v-2h4v2q2 1 2 3v7Z`,'#b57240',ink,.7);
+        box(c,xx+1.5,rail-16,5,2.9,'#f5dfab',ink,.55,.65);
+        box(c,xx+.7,rail-9,6.6,4,'#fff2cc',null,.3);
+      }else if(kind===1){
+        prism(c,xx,rail-15,7.1,12,2,1.6,'#f3e6c5','#fff5d8','#b9c7bb',ink,.67);
+        box(c,xx+.6,rail-13.6,5.9,3.2,'#72b2aa',null,.2);
+      }else if(kind===2){
+        box(c,xx,rail-12,8,9,'#e1e1ca',ink,.7,.65);
+        for(const dx of [2.1,5.6])for(const dy of [9.6,6.2])oval(c,xx+dx,rail-dy,1.1,1.1,'#96b8ad','#637c77',.4);
+      }else{
+        box(c,xx,rail-12,7.6,9,'#f1dfbd',ink,1.3,.65);
+        box(c,xx+.4,rail-14,6.8,3,'#d39069',ink,.5,.64);
+        box(c,xx+.7,rail-8.7,6,2,'#f8f4da',null,.3);
+      }
+    }
+    prism(c,x+1,rail-2,w-2,2.7,2,1,'#d8bd8d','#f5dfad','#8d8975',ink,.73);
+  }
+}
+function prescriptionPaper(c,x,y,s){
+  c.save();c.translate(x,y);c.scale(s,s);c.rotate(-.12);
+  poly(c,[0,0,13,-1,17,8,4,9],cream,ink,1);
+  line(c,[4,2,8,1.7,8.5,3.5,5.2,4.2,7.2,1.9,6.4,6.5],ink,.76);
+  line(c,[9.7,3.4,13,3, 13.8,4.7,10.3,5.1],'#799e8d',.64);
+  c.restore();
+}
+function dispensary(c,r){
+  const p=districts.Pharmacy;
+  // A low contemporary public counter under a sweeping curved canopy.
+  poly(c,[3,130,29,105,293,106,303,117,278,140,15,140],'#415a5548');
+  prism(c,8,128,253,7,30,23,'#c09b71','#f6dfac','#9c916f',ink,1.6);
+  prism(c,23,53,231,72,26,20,'#e8e4bc','#d5e5bd','#568e87',ink,2.25);
+  box(c,29,60,215,42,'#d3e0c3',null,0);
+  for(let xx=35;xx<245;xx+=17)line(c,[xx,61,xx,99],'#bdceb6',.55);
+  for(let yy=66;yy<100;yy+=10)line(c,[30,yy,245,yy],'#bdceb6',.55);
+  medicineBay(c,37,67,54,44);medicineBay(c,194,68,45,41);
+  box(c,106,66,48,19,'#f3edcf','#799b86',2,1);
+  text(c,'℞',116,75,13,'#26736b',800);
+  line(c,[128,72,148,72,148,75,128,75],'#9ab7a3',1);
+  line(c,[129,79,141,79],'#9ab7a3',1);
+  for(const x of [23,245])prism(c,x,55,7,69,4,4,'#b99766','#e0c587','#937959',ink,1.1);
+  for(let x=266;x<280;x+=3)line(c,[x,63-(x-266)*.65,x,113-(x-266)*.65],'#386e69',1.25);
+  path(c,'M8 48Q11 32 30 28L248 28 278 11 294 18 270 47 255 59H26Q13 59 8 54Z','#26786e',ink,2.4);
+  path(c,'M8 47Q12 32 29 28L251 28 279 10Q289 8 293 16L264 37Q259 40 250 40H28Q19 41 15 48Z','#76c0aa',ink,1.6);
+  line(c,[18,49,245,49,258,47,281,31],'#ecd27e',2.5);
+  roofLandmark(c,'Pharmacy',p);sculpture(c,'pill',55,11,1.32);
+  nameboard(c,r,p,100,19,150);
+  // Hanging ticket clip and an illuminated review window, clear of the staff at x=150.
+  line(c,[174,60,174,65,187,65,187,60],'#37635d',1);
+  box(c,174,65,13,8,'#f6d88c',ink,.9,.75);line(c,[177,69,184,69],'#478472',.95);
+  planter(c,16,124,22,8);planter(c,236,123,20,8);
+}
+function medicineStore(c,r){
+  const p=districts.Storage;
+  poly(c,[3,132,31,110,293,106,302,116,276,139,12,139],'#415a5548');
+  prism(c,7,127,251,8,31,22,'#b79e7b','#ece0ba','#9b977e',ink,1.8);
+  prism(c,19,44,235,80,27,21,'#b9c7ad','#dae3c1','#69897f',ink,2.35);
+  box(c,25,59,222,64,'#819f95',null,0);
+  for(let x=25;x<243;x+=18)line(c,[x,60,x,117],'#91aaa0',.65);
+  // A glass-fronted cabinet for refrigerated items alongside the open medicine shelving.
+  prism(c,25,63,41,58,7,4,'#ede6cc','#f7efd5','#99aaa0',ink,1.5);
+  box(c,28,67,32,44,'#7dbcb9',ink,1.5,.85);
+  for(let row=0;row<2;row++){
+    const y=82+row*19;
+    for(let j=0;j<3;j++){
+      box(c,31+j*8,y-6,5,9,j%2?'#b3d1bb':'#cadfc6','#69968a',1,.45);
+      box(c,31.5+j*8,y-7.5,4,2,'#e0e8ce',null,.4);
+    }
+    line(c,[29,y+4,59,y+4],'#416f6f',1.1);
+  }
+  poly(c,[28,83,40,68,49,68,30,92],'#edf8dd65');
+  line(c,[62,82,62,96],ink,1.2);line(c,[31,115,54,115],'#8da199',1);
+  medicineBay(c,75,66,50,51);medicineBay(c,177,66,63,51);
+  prism(c,137,74,20,30,3,3,'#eddfb2','#fdf1cd','#9eae98',ink,.9);
+  line(c,[141,80,154,80,154,84,141,84],'#8ba994',.8);line(c,[142,89,151,89],'#8ba994',.8);
+  // Asymmetric clerestory exposes the long aisle and its steel supports.
+  poly(c,[7,49,31,27,238,9,284,-2,294,8,265,33],'#b1c5a9',ink,2.45);
+  poly(c,[8,49,26,32,243,14,263,31,254,48],'#93c0b4',ink,2.1);
+  for(let x=34;x<242;x+=33){const y=30-(x-34)*.072;
+    poly(c,[x,y,x+24,y-2,x+27,y+6,x+3,y+9],'#cee3c7','#628e86',.85);
+  }
+  prism(c,9,46,247,8,33,20,'#426f6a','#c4d5ac','#617e70',ink,2.05);
+  for(const x of [20,245])prism(c,x,53,6,70,4,3,'#5b887e','#c5d5ae','#486f6e',ink,1.35);
+  nameboard(c,r,p,101,20,148);
+  prism(c,29,22,55,9,12,8,'#3f756b','#d1d9a5','#45736d',ink,1.5);
+  sculpture(c,'bottle',56,20,1.25);
+  planter(c,232,126,20,6);
+}
+
 function department(c,r,p){
   const id=r.id,[a,side,tint]=p;
   poly(c,[4,130,34,108,295,108,302,116,273,138,6,138],'#54657649');
@@ -627,6 +738,19 @@ function department(c,r,p){
 }
 function counter(c,type){
   const p=districts[type],w=type==='Information'?129:141,x=(300-w)/2;
+  if(type==='Pharmacy'){
+    prism(c,66,111,151,18,9,6,'#328a7d','#f8dfac','#356c67',ink,1.8);
+    box(c,69,115,144,11,'#e5d5a2',ink,1.1,.85);
+    for(let x=75;x<210;x+=10)line(c,[x,116,x,125],'#c7b98e',.75);
+    path(c,'M62 109Q63 106 70 105L217 105 227 99 229 103 219 111H68Q63 113 62 109Z','#f7e5ba',ink,1.6);
+    prism(c,78,92,22,14,2.6,2.2,'#356663','#9ab9a1','#4b6f67',ink,1.2);
+    box(c,80,94,17,9,'#c7dfc0',null,.55);line(c,[82,97,93,97,93,99,82,99],'#669f90',.68);
+    prescriptionPaper(c,166,102,.9);line(c,[173,103,181,100],'#455d56',1);
+    box(c,198,92,11,10,'#ae733f',ink,1.8,1);box(c,199,91,9,2,'#eee2b9',ink,.5,.75);
+    box(c,199,96,9,3,'#e7e2bd',null,.45);
+    return;
+  }
+
   prism(c,x,112,w,18,7,6,p[0],cream,p[1],ink,2);
   box(c,x+5,116,w-10,9,p[2],ink,2,1);
   for(const xx of [x+9,x+w-14])box(c,xx,118,4,5,p[0],null,1);
@@ -702,6 +826,8 @@ function building(c,r,floor){
   else if(r.id==='Lounge')lounge(c,r);
   else if(r.id==='Entrance')entrance(c,r);
   else if(r.id==='Information')rotunda(c,r);
+  else if(r.id==='Pharmacy')dispensary(c,r);
+  else if(r.id==='Storage')medicineStore(c,r);
   else if(districts[r.id])department(c,r,districts[r.id]);
   c.restore();
 }
@@ -709,11 +835,34 @@ function makeSurface(width,height) {
   if(typeof OffscreenCanvas==='function')return new OffscreenCanvas(width,height);
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;return canvas;
 }
+function lowerStorey(c,floor){
+  const z=floor===2?53:17;
+  const pts=[];
+  for(let i=0;i<island.length;i+=2)pts.push(projectPoint({x:island[i],y:island[i+1]}));
+  poly(c,pts.flatMap(p=>[p.x+8,p.y+z+8]),floor===2?'#6dabbf':'#1a93a1');
+  for(let i=0;i<pts.length;i++){
+    const a=pts[i],b=pts[(i+1)%pts.length],dx=b.x-a.x,dy=b.y-a.y;
+    if(dx>=0)continue;
+    poly(c,[a.x,a.y,b.x,b.y,b.x,b.y+z,a.x,a.y+z],floor===2?'#9cb9ad':'#c09a74',ink,1.6);
+    if(floor!==2)continue;
+    // Each window follows the projected floor line; all mullions stay vertical.
+    const count=Math.max(1,Math.round(Math.hypot(dx,dy)/63));
+    for(let j=0;j<count;j++){
+      const start=(j+.09)/count,end=(j+.91)/count;
+      const x=a.x+dx*start,y=a.y+dy*start,ex=a.x+dx*end,ey=a.y+dy*end;
+      poly(c,[x,y+14,ex,ey+14,ex,ey+z-6,x,y+z-6],j%3?'#649da1':'#75b1af','#506c72',.96);
+      poly(c,[x+(ex-x)*.36,y+(ey-y)*.36+15,x+(ex-x)*.5,y+(ey-y)*.5+15,x+(ex-x)*.9,y+(ey-y)*.9+z-7,x+(ex-x)*.74,y+(ey-y)*.74+z-7],'#a1d1c955');
+      line(c,[(x+ex)/2,(y+ey)/2+14,(x+ex)/2,(y+ey)/2+z-6],'#496b72',1.2);
+    }
+    line(c,[a.x,a.y+10,b.x,b.y+10],'#e4d5b3',5);
+    line(c,[a.x,a.y+z-2,b.x,b.y+z-2],'#58787b',2.5);
+  }
+}
 function staticGround(floor){
   const key='land'+floor;
   if(cache.has(key))return cache.get(key);
   const ratio=1.3,canvas=makeSurface(Math.ceil(VIEW_WIDTH*ratio),Math.ceil(VIEW_HEIGHT*ratio)),c=canvas.getContext('2d');
-  c.scale(ratio,ratio);c.lineCap='round';c.lineJoin='round';panorama(c,floor);
+  c.scale(ratio,ratio);c.lineCap='round';c.lineJoin='round';panorama(c,floor);lowerStorey(c,floor);
   c.save();c.transform(...GROUND);surface(c,floor);c.restore();
   const items=[];
   function plant(x,y,draw){const p=projectPoint({x,y});items.push({p,draw});}

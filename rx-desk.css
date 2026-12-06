@@ -1,0 +1,112 @@
+/* The original prescription and the pharmacy's annotations sit on separate visual layers. */
+.rxd-desk {
+  --desk-ink:#203e41;--desk-rule:#c4c5aa;--desk-paper:#fff9e8;--desk-teal:#126961;--desk-red:#a04432;
+  color:var(--desk-ink);font-family:"DM Sans","Noto Thai",Tahoma,sans-serif;background-color:#205456;
+  background-image:repeating-linear-gradient(136deg,transparent 0 18px,#d3f0d607 18px 19px,transparent 19px 39px),radial-gradient(ellipse at 25% 0,#417871 0,transparent 65%);
+  min-height:calc(100svh - 54px);padding:clamp(18px,3.6vw,53px) clamp(12px,3vw,46px) clamp(30px,6vw,76px);
+}
+.rxd-worktop {width:min(1120px,100%);margin:auto}
+.rxd-desk :where(h1,h2,p,ol,ul,dl,dd){margin:0}
+.rxd-desk :where(button,select){font:inherit}
+.rxd-desk .rxd-deskhead {display:flex;align-items:flex-end;justify-content:space-between;gap:18px;color:#fffae9;border-bottom:1px solid #94bbb08a;padding:0 0 18px;margin-bottom:26px}
+#main .rxd-deskhead h1,.rxd-deskhead h1 {font-size:clamp(1.55rem,3.4vw,2.65rem);line-height:1.24;letter-spacing:-.035em;color:#fffae9;text-shadow:0 2px #244d48}
+.rxd-deskhead p {font-size:.93rem;color:#e3f0dc;line-height:1.55;margin-top:6px}
+.rxd-switch {display:grid;gap:3px;min-width:0;max-width:100%;font-size:.75rem;color:#d2e7d7}
+.rxd-switch select {min-height:40px;min-width:0;max-width:100%;background:#fff6d4;color:#253c41;border:1.5px solid #132f34;box-shadow:2px 2px #143b3b;border-radius:5px;padding:6px 10px;font-weight:730;font-size:.85rem}
+.rxd-layout {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(240px,.83fr);align-items:start;gap:clamp(18px,3vw,40px)}
+.rxd-clipboard {position:relative;padding:12px 12px 16px;border:1.8px solid #173c3b;border-radius:12px 12px 15px 13px;background:repeating-linear-gradient(1deg,#b0804c 0 3px,#b98a54 4px 6px,#b58550 7px 12px);box-shadow:inset 0 0 0 2px #d9a86f,3px 5px #123f40}
+.rxd-clip {position:absolute;z-index:1;top:-8px;left:50%;transform:translateX(-50%);width:82px;height:20px;border-radius:5px 5px 7px 7px;border:2px solid #2c484a;background:linear-gradient(#c3d4c4 0 22%,#8aaba5 24% 48%,#dbe6ce 50% 70%,#729592 72%);box-shadow:1px 2px #29454b62}
+.rxd-clip::before,.rxd-clip::after {content:"";position:absolute;width:5px;height:5px;top:4px;border-radius:50%;background:#416464}
+.rxd-clip::before{left:6px}.rxd-clip::after{right:6px}
+.rx-document {position:relative;background:var(--desk-paper);border:1px solid #b8aa83;border-radius:2px;box-shadow:0 3px #e7ddc0,0 4px #a18a64;padding:clamp(16px,2.6vw,38px);min-width:0}
+.rxd-paper-top,.rxd-hospital,.rxd-sheet-title,.rxd-med-title,.rxd-signature,.rxd-record-head,.rxd-done-actions {display:flex;align-items:center}
+.rxd-paper-top,.rxd-sheet-title,.rxd-signature {justify-content:space-between;gap:10px}
+.rxd-paper-top {padding-bottom:15px;border-bottom:2px solid var(--desk-ink)}
+.rxd-hospital {gap:9px}
+.rxd-hospital>i {display:grid;place-items:center;border:1.7px solid #1e5751;background:#d8e4bf;color:#235b54;font:800 1.4rem/1 system-ui;width:39px;height:39px;border-radius:11px 11px 11px 2px;flex:none}
+.rxd-hospital strong,.rxd-serial b {display:block;font-weight:780;font-size:.95rem}
+.rxd-hospital small,.rxd-serial small {font-size:.70rem;color:#4e6661;display:block;line-height:1.35;margin-top:2px}
+.rxd-serial {text-align:right}.rxd-serial b,.rxd-hn,.rxd-med-no {font-family:ui-monospace,Consolas,monospace}
+.rxd-sheet-title {margin:16px 0 12px}
+#main .rxd-sheet-title h2,.rxd-sheet-title h2 {font-size:clamp(1.5rem,2.65vw,2.2rem);color:var(--desk-ink);line-height:1.25;letter-spacing:-.025em}
+.rxd-sheet-title>span {background:#edf0d9;border:1px solid #bdcbb0;border-radius:3px;color:#395c53;padding:3px 8px;font-size:.77rem;white-space:nowrap}
+.rxd-person {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(55px,.55fr) minmax(105px,1fr);gap:8px;padding:12px 0;border:solid var(--desk-rule);border-width:1px 0}
+.rxd-person small,.rxd-signature small{display:block;font-size:.71rem;color:#55706a;line-height:1.4}
+.rxd-person strong,.rxd-signature strong {display:block;font-size:.91rem;padding-top:4px}
+.rxd-field {position:relative;display:inline-flex;align-items:center;gap:4px;max-width:100%;overflow-wrap:anywhere;background:transparent;border:0;border-bottom:1px dashed #8b9c88;padding:2px 3px;min-height:31px;color:var(--desk-ink);text-align:left;border-radius:2px;line-height:1.5;transition:background-color .13s}
+.rxd-field i {font:normal .8em/1 system-ui;color:var(--desk-red);opacity:0;margin-left:1px}
+.rxd-field:hover:not(:disabled),.rxd-field:focus-visible {background:#fff0ae}
+.rxd-field:hover:not(:disabled) i,.rxd-field:focus-visible i,.rxd-field.marked i {opacity:1}
+.rxd-field.marked {background:#ffe1bc;border-bottom:2px solid #ad5136;color:#692e22}
+.rxd-field:disabled {cursor:default;opacity:1}
+.rxd-blank {display:inline-block;min-width:45px;color:#68716a;font-size:.78rem;font-style:italic}
+.rxd-lines-head {display:flex;align-items:center;gap:9px;color:#467169;margin-top:12px;font-size:.78rem;font-weight:730}
+.rxd-lines-head b {font:italic 2rem/1.2 Georgia,serif;color:#17685d}
+.rxd-lines {list-style:none;padding:0;min-height:130px}
+.rxd-med {display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:9px 0 13px;border-bottom:1px dotted var(--desk-rule)}
+.rxd-med:last-child{border-bottom:0}
+.rxd-med-no {width:27px;height:25px;text-align:center;border:1px solid #9da88c;line-height:23px;background:#edf0d8;border-radius:3px;color:#426757;font-size:.73rem;font-weight:bold;margin-top:5px}
+.rxd-med-title {gap:7px;flex-wrap:wrap}
+.rxd-med-name {font-size:clamp(1rem,1.65vw,1.32rem);font-weight:760;line-height:1.25}
+.rxd-strength {font-size:.87rem;font-weight:700}.rxd-form {display:block;color:#5b6d65;font-size:.74rem;margin-top:2px}
+.rxd-med-sig,.rxd-med-qty {display:grid;grid-template-columns:43px minmax(0,1fr);align-items:baseline;gap:5px;margin-top:5px}
+.rxd-med-sig>span,.rxd-med-qty>span {font-size:.75rem;color:#5c6e64}
+.rxd-med-sig .rxd-field,.rxd-med-qty .rxd-field {justify-self:start;font-size:.87rem}
+.rxd-signature {margin-top:10px;padding-top:12px;border-top:1.5px solid #7c9186;align-items:flex-start}
+.rxd-hand {font-family:"Noto Thai",Tahoma,sans-serif;font-style:italic;letter-spacing:.015em;transform:rotate(-2deg);color:#315d74}
+.rxd-rail {display:grid;gap:15px;min-width:0}
+.rxd-record,.rxd-approval,.rxd-lookup {background:#fbf6df;color:var(--desk-ink);border:1.7px solid #183c3c;border-radius:8px;box-shadow:2px 3px #143e3e;padding:14px 16px}
+.rxd-record {background:#dfe9d1;border-radius:3px 10px 6px 6px;border-top:5px solid #9dc7a6}
+.rxd-record-head {gap:7px;border-bottom:1px solid #a7bba2;padding-bottom:6px;margin-bottom:8px}
+#main .rxd-record-head h2,#main .rxd-approval h2,#main .rxd-lookup h2 {color:var(--desk-ink);font-size:1rem;line-height:1.4}
+.rxd-record-head>span {color:#317661}.rxd-person-name,.rxd-hn{display:block}
+.rxd-person-name {font-size:.95rem;font-weight:750}.rxd-hn{font-size:.76rem;color:#3f6156;margin-top:1px}
+.rxd-record dl{margin:9px 0 0}.rxd-record dl>div+div{margin-top:5px}
+.rxd-record dt {font-size:.70rem;font-weight:700;color:#547061}.rxd-record dd{font-size:.84rem;line-height:1.5}
+.rxd-approval {padding:0;overflow:hidden}
+.rxd-approval-head {display:flex;align-items:center;justify-content:space-between;gap:4px;background:#fae2a4;border-bottom:1.5px solid #b7a26a;padding:8px 8px 7px 14px;min-height:70px}
+.rxd-approval-head>div{flex:1;min-width:80px}
+.rxd-approval-head p {color:#655432;font-size:.73rem;margin-top:2px}
+.rxd-illustration {display:block;width:min(52%,165px);height:auto;aspect-ratio:250/145;align-self:flex-end}
+.rxd-verdict {padding:13px 14px;line-height:1.55}
+.rxd-mark-list p {color:#596b60;font-size:.84rem}
+.rxd-mark-list ul,.rxd-reasons {padding:0;margin:0;list-style:none}
+.rxd-mark-list ul {display:flex;flex-wrap:wrap;gap:5px}.rxd-mark-list li{max-width:100%}
+.rxd-mark-list button {max-width:100%;display:flex;align-items:center;gap:5px;text-align:left;font-size:.77rem;border:1px solid #bb9271;border-radius:5px;background:#ffe8c9;color:#783b2d;padding:3px 6px}
+.rxd-mark-list button b{font-size:1rem}
+.rxd-primary,.rxd-repeat {padding:8px 11px;min-height:42px;font-size:.89rem;line-height:1.45;border:1.7px solid #1b3b39;border-radius:6px;color:white;background:#216756;font-weight:740;box-shadow:1px 2px #233e39}
+.rxd-primary {width:100%;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:7px}
+.rxd-primary span {font:800 1.1rem/1 system-ui}.rxd-primary:hover{background:#185449}
+.rxd-return {background:#ffd06e;color:#473318}.rxd-return:hover{background:#ffc052}
+.rxd-feedback {color:#773926;background:#ffe3bc;border-left:3px solid #bd704d;padding:7px 9px;margin-top:9px;font-size:.84rem}
+.rxd-stamp {display:inline-flex;align-items:center;gap:6px;border:3px double currentColor;border-radius:3px;transform:rotate(-2deg);margin:2px 0 8px;padding:1px 7px;font-weight:780}
+.rxd-stamp.returned{color:#984c34}.rxd-stamp.cleared{color:#23654d}
+.rxd-reasons li,.rxd-clear-text {font-size:.85rem;line-height:1.6}.rxd-reasons li+li{margin-top:6px}
+.rxd-done-actions {gap:7px;flex-wrap:wrap}.rxd-repeat {box-shadow:none;background:transparent;color:#34564d;border:0;text-decoration:underline;font-size:.8rem}
+.rxd-references {margin-top:8px;font-size:.76rem}.rxd-references summary {cursor:pointer;font-weight:710}.rxd-references a {display:block;color:#0d665a;text-decoration:underline;padding-top:4px}
+.rxd-lookup {padding:9px 14px;background:#e6ecda}.rxd-lookup>div{display:flex;flex-wrap:wrap;gap:4px}.rxd-lookup button {display:inline-flex;align-items:center;gap:4px;border:0;border-bottom:1px solid #619789;padding:4px 0;color:#175e52;background:transparent;font-weight:730;font-size:.82rem}
+.rxd-lookup button+button{margin-left:8px}
+.rxd-desk :focus-visible {outline:3px solid #bd6c24;outline-offset:2px}
+@media(max-width:800px){.rxd-layout{grid-template-columns:minmax(0,1.4fr) minmax(220px,.82fr);gap:12px}.rxd-clipboard{padding:9px 7px 12px}.rxd-med{gap:7px}.rxd-person{grid-template-columns:1fr auto}.rxd-person>div:last-child{grid-column:1/-1;display:flex;align-items:center;gap:7px}}
+@media(max-width:670px){
+ .rxd-desk{padding:18px max(10px,env(safe-area-inset-left)) 32px}.rxd-desk .rxd-deskhead{display:grid;gap:10px;margin-bottom:19px;padding-bottom:12px}
+ .rxd-deskhead p{font-size:.82rem}.rxd-switch{display:flex;align-items:center;gap:8px}.rxd-switch select{font-size:.79rem;min-height:38px}
+ .rxd-layout{grid-template-columns:minmax(0,1fr);gap:12px}.rxd-rail{gap:9px}
+ .rxd-record dl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rxd-record dl>div+div{margin-top:0}
+ .rxd-hospital strong,.rxd-serial b{font-size:.83rem}.rxd-paper-top{padding-bottom:9px}
+ .rxd-person{grid-template-columns:minmax(0,1fr) auto minmax(90px,.85fr);gap:4px}.rxd-person>div:last-child{grid-column:auto;display:block}
+ .rxd-person strong,.rxd-person .rxd-field{font-size:.8rem}.rxd-person .rxd-field{padding-left:0}
+ .rxd-sheet-title{margin:12px 0 8px}.rxd-lines{min-height:0}.rxd-approval-head {min-height:58px;padding-block:4px}
+ .rxd-illustration {width:103px}.rxd-field{min-height:34px}.rxd-signature{gap:7px}.rxd-record,.rxd-lookup{padding:10px 13px}
+}
+@media(max-width:360px){.rx-document{padding:13px 10px}.rxd-person{grid-template-columns:minmax(0,1fr) auto}.rxd-person>div:last-child{grid-column:1/-1;display:flex;align-items:center;gap:7px}.rxd-med-sig,.rxd-med-qty{grid-template-columns:32px 1fr;gap:3px}.rxd-hospital{gap:5px}}
+@media(prefers-reduced-motion:reduce){.rxd-field{transition:none}}
+.rxd-strength-label{font-size:.74rem;color:#53695f;margin-left:3px}
+.rxd-jumps{display:none}
+@media(max-width:670px){
+ .rxd-jumps{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;padding:3px;margin:-4px 0 15px;border:1px solid #123e3c;border-radius:7px;background:#286460;box-shadow:0 2px 4px #193f4047}
+ .rxd-jumps button{min-height:41px;padding:3px 5px;border:0;border-radius:3px;background:#faf7e8;color:#224c48;font-family:inherit;font-weight:700;font-size:.82rem;line-height:1.4}
+ .rxd-jumps button:hover,.rxd-jumps button:focus-visible{background:#ffe29d;color:#473719}
+ .rxd-layout :is([id],button,summary,[tabindex]){scroll-margin-top:55px}
+}
+@media(pointer:coarse){.rxd-field{min-height:40px}.rxd-mark-list button,.rxd-lookup button,.rxd-repeat{min-height:42px}.rxd-primary{min-height:44px}}

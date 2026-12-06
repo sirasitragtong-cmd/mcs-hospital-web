@@ -3,51 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#48bace">
-  <meta name="description" content="เข้าเวรโรงพยาบาล MCS ฝึกตัดสินใจในโจทย์เภสัชกรรมจากเหตุการณ์ที่มีรายงานและสถานการณ์จำลอง พร้อมเฉลยและแหล่งอ้างอิง">
-  <title>MCS · โรงพยาบาลจำลอง</title>
-  <link rel="icon" href="./assets/demo/pharmacist.webp" type="image/webp">
+  <meta name="theme-color" content="#173e3c">
+  <meta name="description" content="โต๊ะเภสัชกรโรงพยาบาล MCS ฝึกตรวจใบสั่งยาจำลองและเปิดค้นบัญชียาของโรงพยาบาล">
+  <title>ตรวจใบสั่งยา · โรงพยาบาล MCS</title>
+  <link rel="icon" href="./assets/mark.svg">
   <link rel="preload" href="./assets/noto-thai.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./stations.css">
-  <link rel="stylesheet" href="./campus.css">
-  <link rel="stylesheet" href="./profile.css">
-  <link rel="stylesheet" href="./library.css">
-  <link rel="stylesheet" href="./authoring.css">
-  <link rel="stylesheet" href="./scoreboard.css">
-  <link rel="stylesheet" href="./assessment.css">
-  <link rel="stylesheet" href="./practice.css">
-  <link rel="stylesheet" href="./pdf-theme.css">
   <link rel="stylesheet" href="./demo-layout.css">
   <link rel="stylesheet" href="./game.css">
-  <link rel="stylesheet" href="./instrument.css">
   <link rel="stylesheet" href="./comic-ui.css?v=4">
-  <link rel="stylesheet" href="./clinical-look.css?v=4">
   <link rel="stylesheet" href="./comic-small.css?v=4">
-  <script type="importmap">{"imports":{"./engine.js":"./engine.js?v=3","./practice.js":"./practice.js?v=4","./campus.js?v=2":"./campus.js?v=3","./profile.js?v=2":"./profile.js?v=3","./profile.js":"./profile.js?v=3","./hospital.js":"./hospital.js?v=4","./world-art.js":"./world-art.js?v=4","./world-play.js":"./world-play.js?v=4","./icons.js":"./icons.js?v=4","./world-actors.js":"./world-actors.js?v=4","./title-scene.js":"./title-scene.js?v=4","./game.js":"./game.js?v=4"}}</script>
+  <link rel="stylesheet" href="./pharmacy-shell.css?v=5">
+  <link rel="stylesheet" href="./rx-desk.css?v=5">
+  <link rel="stylesheet" href="./formulary.css?v=5">
+  <script type="importmap">{"imports":{"./icons.js":"./icons.js?v=4","./hospital.js":"./hospital.js?v=5","./game.js":"./game.js?v=5","./world-play.js":"./world-play.js?v=5","./world-art.js":"./world-art.js?v=5","./world-actors.js":"./world-actors.js?v=5","./title-scene.js":"./title-scene.js?v=5","./rx-desk.js":"./rx-desk.js?v=5","./formulary.js":"./formulary.js?v=5"}}</script>
 </head>
-<body data-screen="welcome">
-  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
-  <div id="scrim" hidden></div>
-  <aside class="sidebar" id="side" aria-label="เมนูโรงพยาบาล" inert>
-    <div class="drawer-head"><a href="#welcome" aria-label="MCS หน้าเริ่ม"><img src="./assets/demo/wordmark.webp" alt="MCS" width="120" height="43"></a><button id="menu-close" aria-label="ปิดเมนู"><span data-icon="close"></span></button></div>
-    <nav id="nav" aria-label="เมนูหลัก"></nav>
-    <div class="side-foot"><button class="guide-trigger" data-guide><span data-icon="book"></span>คู่มือการฝึก</button>
-      <a class="account" href="#profile"><span class="avatar" data-icon="user"></span><span><strong id="memberName"></strong><small id="memberMode"></small></span></a></div>
-  </aside>
-  <div class="workspace">
-    <header class="topbar"><div class="breadcrumbs"><button id="menu" aria-expanded="false" aria-controls="side" aria-label="เปิดเมนู"><span data-icon="menu"></span></button>
-      <a class="hud-brand" href="#home" aria-label="กลับโรงพยาบาล"><img src="./assets/demo/wordmark.webp" alt="" width="96" height="35"></a>
-      <strong id="crumb"></strong></div>
-      <nav class="hud-links" aria-label="ทางลัด"><a href="#map" aria-label="แผนผังโรงพยาบาล"><span data-icon="building"></span><span>แผนผัง</span></a><a href="#practice" aria-label="โจทย์เภสัชกรรม"><span data-icon="pill"></span><span>ห้องจ่ายยา</span></a><a href="#missions" id="xp" aria-label="รางวัล XP และภารกิจ">0 XP</a></nav>
-    </header>
-    <main id="main" tabindex="-1"><p class="game-loading" role="status">กำลังเปิดโรงพยาบาล MCS…</p></main>
-  </div>
-  <dialog id="guide" aria-labelledby="guide-title"><div class="guide-head"><img class="tour-banner" src="./assets/demo/tutorial-heading.webp" width="233" height="49" alt="แนะนำการเล่นเบื้องต้น"><button id="guide-close" aria-label="ปิดคู่มือ"><span data-icon="close"></span></button></div>
-    <section id="tour-page" aria-live="polite"></section><div class="tour-footer"><button class="demo-secondary" id="tour-prev">‹ ก่อนหน้า</button><button class="demo-gold" id="tour-next">ถัดไป ›</button></div>
-  </dialog>
-  <div id="notice" role="status" aria-live="polite"></div>
-  <noscript>เปิด JavaScript เพื่อเริ่มฝึกในโรงพยาบาล MCS</noscript>
-  <script type="module" src="./app.js?v=4"></script>
+<body data-screen="prescription">
+  <a class="skip" href="#main">ข้ามไปเนื้อหา</a>
+  <header class="ph-header">
+    <div class="ph-bar">
+      <a class="ph-brand" href="#welcome" aria-label="หน้าแรกโรงพยาบาล MCS"><span class="ph-cross" aria-hidden="true">✚</span><span><b>MCS</b><small>โรงพยาบาลจำลอง</small></span></a>
+      <nav aria-label="เมนูโรงพยาบาล" class="ph-tabs">
+        <a href="#practice" data-route="prescription"><span data-icon="clipboard"></span>ตรวจใบสั่งยา</a>
+        <a href="#warehouse" data-route="warehouse"><span data-icon="pill"></span>คลังยา</a>
+        <a href="#map" data-route="map"><span data-icon="location"></span>แผนที่</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"><p class="game-loading" role="status">กำลังเปิดห้องจ่ายยา…</p></main>
+  <noscript>เปิด JavaScript เพื่อฝึกตรวจใบสั่งยา</noscript>
+  <script type="module" src="./app.js?v=5"></script>
 </body>
 </html>

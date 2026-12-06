@@ -1,0 +1,28 @@
+/* The dispensary and library share a quiet navigation rail above their working surfaces. */
+:root{--ph-rail:65px;--ph-pine:#183d39;--ph-green:#126459;--ph-paper:#fffdf5}
+body{background:#f5f4ea;color:#1d3734}
+.ph-header{position:relative;z-index:3;height:var(--ph-rail);background:var(--ph-paper);border-bottom:1px solid #b8c8be}
+.ph-bar{height:100%;max-width:1440px;margin:auto;padding:0 clamp(14px,4vw,60px);display:flex;align-items:stretch;justify-content:space-between;gap:15px}
+.ph-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ph-pine);min-width:0;align-self:center}
+.ph-brand>span:last-child{display:grid}
+.ph-brand b{font:900 23px/.98 'DM Sans',sans-serif;letter-spacing:-.06em}.ph-brand small{font-size:.67rem;line-height:1.55;font-weight:680;white-space:nowrap}
+.ph-cross{background:#266459;color:#fff6d8;display:grid;place-items:center;width:37px;height:38px;border-radius:11px 11px 11px 4px;font:800 26px/1 sans-serif;box-shadow:inset 0 -3px #144c43}
+.ph-tabs{display:flex;align-items:stretch;gap:clamp(5px,1.7vw,25px)}
+.ph-tabs a{position:relative;display:flex;align-items:center;gap:7px;color:#42615a;padding:0 7px;font-size:.92rem;font-weight:670;border-bottom:3px solid transparent}
+.ph-tabs a:hover{color:#154a3e;background:#edf1e8}
+.ph-tabs a[aria-current=page]{color:#15574d;border-bottom-color:#226a59}
+.ph-tabs a>span{display:flex}
+body:is([data-screen=prescription],[data-screen=warehouse]) #main{max-width:none;min-height:calc(100dvh - var(--ph-rail));margin:0;padding:0;display:block}
+body:is([data-screen=map],[data-screen=welcome],[data-screen=entry]) #main{height:calc(100vh - var(--ph-rail));height:calc(100dvh - var(--ph-rail));max-width:none;min-height:0;margin:0;padding:0;overflow:hidden}
+.crew-role{font-size:.69rem;color:#25544c;padding:1px 8px;white-space:nowrap}
+.room-note{line-height:1.65}
+.live-hospital .game-panel:has(.floor-directory){width:min(670px,calc(100% - 24px))}
+.title-help{text-decoration:none}
+@media(max-width:600px){
+  :root{--ph-rail:55px}
+  .ph-bar{gap:5px;padding:0 10px}
+  .ph-brand{gap:5px}.ph-brand b{font-size:18px}.ph-brand small{display:none}.ph-cross{width:27px;height:29px;font-size:20px;border-radius:7px 7px 7px 3px}
+  .ph-tabs{gap:4px}.ph-tabs a{padding:0 5px;gap:4px;font-size:.79rem}.ph-tabs a svg{width:16px;height:16px}
+}
+@media(max-width:370px){.ph-tabs{gap:0}.ph-bar{padding:0 6px}.ph-tabs a{padding:0 4px}.ph-brand{gap:3px}.ph-tabs a>span{display:none}}
+@media(orientation:landscape) and (max-height:480px){:root{--ph-rail:41px}.ph-cross{width:26px;height:26px;font-size:19px}.ph-brand small{display:none}.ph-brand b{font-size:18px}}

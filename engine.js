@@ -1,3 +1,4 @@
+import {getMode,setMode as selectMode,modeEvents} from './session.js';
 import {advanceShift} from './shift.js';
 // All products and worksheets are fictional practice material. Quantities are cartons.
 export const CATALOG = [
@@ -433,20 +434,14 @@ export function createEngine({ storage, now = Date.now, random = Math.random, ma
 let storage;
 try { storage = globalThis.localStorage; } catch { /* Storage can be disabled by the browser. */ }
 const device=createEngine({storage});
-let guest=createEngine(), mode='device';
-try {if(globalThis.sessionStorage?.getItem('mcs-profile-mode')==='guest') mode='guest';}catch{}
-const selected=()=>mode==='guest'?guest:device;
+let guest=createEngine();
+modeEvents.addEventListener('mcs-mode-change',()=>{guest=createEngine();});
+const selected=()=>getMode()==='guest'?guest:device;
 export const getState=()=>selected().getState();
 export const act=(op,p)=>selected().act(op,p);
 export const restoreState=snapshot=>selected().restoreState(snapshot);
-export const getMode=()=>mode;
-export function setMode(next) {
-  if(!['device','guest'].includes(next)) fail('ไม่พบโปรไฟล์');
-  if(next!==mode) {
-    guest=createEngine();
-    mode=next;
-    try{globalThis.sessionStorage?.setItem('mcs-profile-mode',next);}catch{}
-    if(typeof window!=='undefined')window.dispatchEvent(new Event('mcs-mode-change'));
-  }
+export {getMode};
+export function setMode(next){
+  selectMode(next);
   return getState();
 }

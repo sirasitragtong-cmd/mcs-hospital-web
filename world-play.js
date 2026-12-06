@@ -131,7 +131,7 @@ export function nearRoom(p,floor) {
 const direction=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
 const keyVectors={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
 const staffRoles={Emergency:'doctor',Treatment:'nurse',Registration:'receptionist',Information:'nurse',Pharmacy:'pharmacist',OPD:'doctor',
-  Ward:'nurse',Storage:'technician',Meeting:'doctor',Dental:'doctor',Lab:'technician'};
+  Ward:'nurse',Storage:'pharmacist',Meeting:'doctor',Dental:'doctor',Lab:'technician'};
 const departures={
   1:[['patient','Registration',148,501,320,501],['nurse','Treatment',804,245,1015,245],['patient','Pharmacy',824,504,1052,504]],
   2:[['patient','OPD',142,220,319,220],['nurse','Ward',821,219,994,219],['technician','Lab',841,619,1005,619]]
@@ -141,7 +141,8 @@ function actorsOnFloor(floor,time,reduced) {
   for(const [i,r] of getRooms(floor).entries()) {
     const role=staffRoles[r.id];if(!role)continue;
     const counterPosition=['OPD','Ward','Emergency','Treatment'].includes(r.id) ? 0.38 : 0.5;
-    actors.push({role,stationed:true,roomId:r.id,x:r.x+r.w*counterPosition,y:r.y+r.h*.92,facing:'down',walking:false,phase:i*1.3});
+    const pose=r.id==='Pharmacy'||r.id==='Storage'?'read':r.id==='Registration'?'offer':undefined;
+    actors.push({role,pose,stationed:true,roomId:r.id,x:r.x+r.w*counterPosition,y:r.y+r.h*.92,facing:'down',walking:false,phase:i*1.3});
   }
   for(const [i,[role,id,x1,y1,x2,y2]] of departures[floor].entries()){
     const speed=37,len=Math.hypot(x2-x1,y2-y1),trip=len/speed,rest=2,clock=((reduced?0:time)+i*3.7)%(2*(trip+rest));
@@ -161,12 +162,12 @@ function sceneCast(){
     const cycle=walking?2*Math.PI/10.4:4.05,steps=walking?12:22;
     const at=still?1:((t+(walking?phase/10.4:phase))%cycle+cycle)%cycle;
     const frame=still?-1:Math.floor(at/cycle*steps);
-    const tag=[actor.role,actor.facing,walking,frame].join('/');
+    const tag=[actor.role,actor.pose,actor.facing,walking,frame].join('/');
     let sprite=frames.get(tag);
     if(!sprite){
       sprite=document.createElement('canvas');sprite.width=128;sprite.height=168;
       const surface=sprite.getContext('2d');surface.scale(2,2);
-      drawActor(surface,{x:32,y:75,role:actor.role,facing:actor.facing,walking,phase:0,reducedMotion:still},still?1:frame/steps*cycle);
+      drawActor(surface,{x:32,y:75,role:actor.role,pose:actor.pose,facing:actor.facing,walking,phase:0,reducedMotion:still},still?1:frame/steps*cycle);
       if(frames.size>=230)frames.delete(frames.keys().next().value);
       frames.set(tag,sprite);
     }

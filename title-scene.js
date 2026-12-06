@@ -288,19 +288,49 @@ function scenery(W,dpr){
   nearWalk(c,W);const [frame,f]=makeSurface(W,dpr);lookout(f,W,-1);lookout(f,W,1);
   return {middle,frame};
 }
+function pharmacyCounter(c,x,y,s){
+  c.save();c.translate(x,y);c.scale(s,s);
+  oval(c,3,3,77,6,'rgba(68,61,50,.15)');
+  polygon(c,[-66,-32,53,-37,70,-29,70,-2,-49,4,-66,-3],'#397d74',ink,1.6);
+  polygon(c,[-62,-28,-47,-23,-47,-1,-62,-6],'#aac7a2',ink,1);
+  polygon(c,[-46,-22,66,-27,66,-5,-46,1],'#d6c99b',ink,1.1);
+  for(let i=-40;i<65;i+=8){line(c,[i,-21-(i+40)*.048,i,-1-(i+40)*.048],'#b3ad85',.72);}
+  polygon(c,[-72,-34,50,-41,75,-31,-49,-23],'#f6dfab',ink,1.6);
+  line(c,[-48,-20,73,-28],'#edb96e',2.1);
+  // The script, examination lamp and label tray match the interior of the pharmacy.
+  polygon(c,[7,-35,28,-37,41,-32,19,-30],'#fff6d6',ink,.85);
+  line(c,[13,-34,24,-35,26,-34,18,-33],'#669586',.8);
+  line(c,[23,-31,33,-36],ink,.95);
+  polygon(c,[-60,-34,-48,-37,-44,-36,-52,-32],'#28766a',ink,1);
+  line(c,[-52,-35,-55,-51,-47,-59],ink,2.3);
+  line(c,[-52,-35,-55,-51,-47,-59],'#dcaf78',1.1);
+  polygon(c,[-52,-59,-46,-63,-40,-60,-36,-54,-48,-51],'#448d7c',ink,1.1);
+  line(c,[-48,-52,-37,-56],'#f7d993',1.4);
+  polygon(c,[46,-38,58,-38,64,-34,52,-32],'#7cae99',ink,1);
+  polygon(c,[48,-37,54,-38,61,-35,53,-34],'#f6ecd2',ink,.65);
+  c.save();c.translate(10,-11);c.rotate(-.04);c.font='700 17px Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#376c63';c.fillText('℞',0,0);c.restore();
+  c.restore();
+}
 function cast(c,W,t,variant,still){
-  function staff(role,x,y,scale,phase,pose,face='down'){drawActor(c,{role,x:W*x,y,scale,phase,pose,facing:face,reducedMotion:still},t);}
-  const narrow=W<475,s=Math.min(1,Math.max(.70,W/730));
+  function staff(role,x,y,scale,phase,pose,facing='down',walking=false){drawActor(c,{role,x,y,scale,phase,pose,facing,walking,reducedMotion:still},t);}
+  const narrow=W<475,s=Math.min(1,Math.max(.68,W/730));
   if(variant==='entry'){
-    staff('doctor',.09,405,1.85*s,1.1,null,'right');staff('surgeon',.925,404,1.91*s,3.8,null,'left');
-    if(!narrow){staff('pharmacist',.18,428,2.05*s,2,'cheer');staff('nurse',.815,426,2.0*s,1.6,'cheer');}
+    staff('doctor',W*.08,402,1.70*s,1.1,'read','right');
+    staff('nurse',W*.93,405,1.74*s,3.8,'offer','left');
     return;
   }
-  const spread=Math.min(W*.43,179*s);
-  const xAt=(offset)=>.5+offset*spread/W;
-  if(!narrow){staff('doctor',xAt(-1.02),385,1.55*s,2,null,'right');staff('surgeon',xAt(1.02),388,1.62*s,3,null,'left');}
-  staff('nurse',xAt(-.57),407,1.89*s,2.6,'cheer');staff('technician',xAt(.65),405,1.88*s,3.8);
-  staff('player',xAt(-.02),420,2.27*s,1.4,'cheer');dog(c,W*xAt(.31),426,1.07*s,t);
+  // Stage one pharmacist and one visitor in the middle of the actual transaction.
+  // The worktop hides their lower bodies, leaving faces and hands distinct from the logo.
+  const x=W*.5,y=415;
+  staff('player',x+8*s,y-7*s,2.16*s,1.4,'read','left');
+  pharmacyCounter(c,x+8*s,y+5*s,1.13*s);
+  staff('patient',x-83*s,y+13*s,1.65*s,2.3,'offer','right');
+  if(!narrow){
+    const wander=t%15;
+    const inTransit=wander<6||wander>9;
+    const q=wander<6?wander/6:wander<9?1:1-(wander-9)/6;
+    staff('nurse',x+138*s+42*s*q,y-12*s,1.50*s,3.8,null,wander<9?'right':'left',!still&&inTransit);
+  }
 }
 function marineLife(c,W,t){
   for(let i=0;i<6;i++){
@@ -321,20 +351,6 @@ function helicopter(c,x,y,s,t){
   line(c,[-5,6,-6,9,8,9,10,6],'#7a8194',1);line(c,[-12,10,11,10,14,8],'#7a8194',1);
   line(c,[-1,-7,-1,-11],'#7c7890',1.2);const rotor=12+11*Math.abs(Math.cos(t*19));line(c,[-rotor,-11,rotor,-11],'#83809a',1.3);
   c.restore();
-}
-function dog(c,x,y,scale,t){
-  c.save();c.translate(x,y);c.scale(scale,scale);c.lineWidth=1;c.strokeStyle='#3e3530';c.lineJoin='round';
-  oval(c,0,-1,12.9,2.4,'rgba(77,61,87,.16)');c.translate(0,Math.sin(t*2.3)*.38);
-  c.save();c.translate(8,-9);c.rotate(Math.sin(t*3)*.16);
-  c.beginPath();c.moveTo(-1,5);c.bezierCurveTo(12,9,15,-9,8,-9);c.bezierCurveTo(3,-9,4,-3,8,-4);c.quadraticCurveTo(5,1,-1,-1);c.fillStyle='#d79a65';c.fill();c.stroke();c.restore();
-  rounded(c,-7,-17,15,16,6,'#fff0d9','#92767a');
-  polygon(c,[-7,-13,0,-10,8,-13,7,-4,-6,-4],'#70bd9a','#618a83',.7);cross(c,1,-8,2,'#fff9eb');
-  oval(c,-5,-1.5,3.3,1.7,'#fff1d8');oval(c,6,-1.5,3.1,1.7,'#fff1d8');
-  polygon(c,[-10,-19,-13,-31,-4,-26],'#d59a62','#47382e');polygon(c,[5,-26,13,-31,12,-18],'#d59a62','#47382e');
-  polygon(c,[-10.8,-27.6,-9.6,-22.8,-7,-25.5],'#f1b0ac');polygon(c,[8.7,-25.4,11.4,-27.5,10.5,-22.7],'#f1b0ac');
-  rounded(c,-11,-26,23,16,7,'#e0a465','#47382e');oval(c,-4.5,-16,5.8,3.5,'#fff0d6');oval(c,4.2,-16,5.7,3.6,'#fff0d6');
-  line(c,[-7.2,-19,-5.6,-20,-4.1,-19],'#5b4554',1.1);line(c,[4.3,-19,5.7,-20.1,7.1,-19],'#5b4554',1.1);
-  oval(c,.3,-16.9,1.7,1.2,'#5c4452');line(c,[.4,-16.4,.4,-15,-1.2,-14.4],'#795969',.6);line(c,[.4,-15,1.9,-14.4],'#795969',.6);c.restore();
 }
 function makeSurface(W,dpr){
   const surface=document.createElement('canvas');surface.width=Math.ceil(W*dpr);surface.height=Math.ceil(H*dpr);
